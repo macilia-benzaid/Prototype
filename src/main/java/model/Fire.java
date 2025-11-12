@@ -24,9 +24,10 @@ public class Fire {
 
     public void initializeFires() {
         List<Position> positions = new ArrayList<>(neighbors.keySet());
+        // mélanger les positions
+        Collections.shuffle(positions, rand);
         for (int i = 0; i < initialFireCount; i++) {
-            Position pos = positions.get(rand.nextInt(positions.size()));
-            firePositions.add(pos);
+            firePositions.add(positions.get(i));
         }
     }
 

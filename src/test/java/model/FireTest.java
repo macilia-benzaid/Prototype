@@ -38,7 +38,7 @@ class FireTest {
                 if (column < cols - 1) list.add(positions[row][column + 1]);
                 neighbors.put(positions[row][column], list);
             }
-        fire = new Fire(neighbors);
+        fire = new Fire(neighbors, 0);
     }
 
     @Test
@@ -90,5 +90,12 @@ class FireTest {
         assertThat(fire.getFirePositions()).containsExactlyInAnyOrder(pos, positions[0][1], positions[1][0],
                 positions[1][2], positions[2][1], positions[0][0], positions[2][0],
                 positions[0][2], positions[2][2]);
+    }
+
+    @Test
+    void testInitialFires() {
+        // au début y a 3 feux
+        Fire fire = new Fire(neighbors, 3);
+        assertThat(fire.getFirePositions()).hasSize(3);
     }
 }
