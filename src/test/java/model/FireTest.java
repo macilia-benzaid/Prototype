@@ -57,4 +57,14 @@ class FireTest {
         fire.extinguish(pos1);
         assertThat(fire.getFirePositions()).isEmpty();
     }
+
+    @Test
+    void ResetTest() {
+        Position pos = positions[0][0];
+        fire.addFire(pos);
+        assertThat(fire.getFirePositions()).isNotEmpty();
+        fire.reset();
+        assertThat(fire.getFirePositions()).isEmpty();
+        assertThat(fire.getStep()).isEqualTo(0);
+    }
 }
