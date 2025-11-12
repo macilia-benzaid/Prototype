@@ -10,12 +10,24 @@ public class Fire {
     Map<Position, List<Position>> neighbors;
     // cmpt de tours
     private int step;
+    private int initialFireCount;
+    private Random rand = new Random();
 
     // Le constructeur
-    public Fire(Map<Position, List<Position>> neighbors) {
+    public Fire(Map<Position, List<Position>> neighbors, int initialFireCount) {
         this.firePositions = new HashSet<>();
         this.neighbors = neighbors;
         this.step = 0;
+        this.initialFireCount = initialFireCount;
+        initializeFires();
+    }
+
+    public void initializeFires() {
+        List<Position> positions = new ArrayList<>(neighbors.keySet());
+        for (int i = 0; i < initialFireCount; i++) {
+            Position pos = positions.get(rand.nextInt(positions.size()));
+            firePositions.add(pos);
+        }
     }
 
     // eteint un feu a une position donnée
@@ -59,6 +71,7 @@ public class Fire {
     public void reset() {
         firePositions.clear();
         step = 0;
+        initializeFires();
     }
 
     // le getter
