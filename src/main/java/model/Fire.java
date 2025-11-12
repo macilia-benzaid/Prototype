@@ -37,15 +37,22 @@ public class Fire {
     public List<Position> updateFires() {
         List<Position> modifiedPositions = new ArrayList<>();
         if (step % 2 == 0) {
-            List<Position> newFirePositions = new ArrayList<>();
+            Set<Position> newFirePositions = new HashSet<>();
+            // pour chaque feu, on ajoute les voisins dans newFirePositions
+            // on utilise un Set pour éviter les doublons
             for (Position fire : firePositions) {
                 newFirePositions.addAll(neighbors.get(fire));
             }
+            // on va retirer les positions déja existentes
+            // parce que on ajoute juste les nouveaux feux
+            newFirePositions.removeAll(firePositions);
+
             firePositions.addAll(newFirePositions);
             modifiedPositions.addAll(newFirePositions);
         }
+        // incremente le tour
+        step++;
         return modifiedPositions;
-
     }
 
     // reset

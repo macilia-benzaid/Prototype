@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="model.FirefighterBoardTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2025-11-12T17:32:16" hostname="macilia-HP-EliteBook-840-G6" time="0.194">
+  <properties/>
+  <testcase name="testColumnCount()" classname="model.FirefighterBoardTest" time="0.136"/>
+  <testcase name="testGetState_afterSet()" classname="model.FirefighterBoardTest" time="0.02"/>
+  <testcase name="testRowCount()" classname="model.FirefighterBoardTest" time="0.003"/>
+  <testcase name="testStepNumber()" classname="model.FirefighterBoardTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
