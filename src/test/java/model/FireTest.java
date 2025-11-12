@@ -76,9 +76,19 @@ class FireTest {
         List<Position> newFires = fire.updateFires();
         assertThat(newFires).containsExactlyInAnyOrder(positions[0][1], positions[1][0],
                 positions[1][2], positions[2][1]);
+        assertThat(fire.getFirePositions()).containsExactlyInAnyOrder(pos, positions[0][1], positions[1][0],
+                positions[1][2], positions[2][1]);
 
-        // Tou 1 y aura pas de nouveaux feux
+        // Tour 1 y aura pas de nouveaux feux
         newFires = fire.updateFires();
         assertThat(newFires).isEmpty();
+
+        // Tour 2
+        newFires = fire.updateFires();
+        assertThat(newFires).containsExactlyInAnyOrder(positions[0][0], positions[2][0],
+                positions[0][2], positions[2][2]);
+        assertThat(fire.getFirePositions()).containsExactlyInAnyOrder(pos, positions[0][1], positions[1][0],
+                positions[1][2], positions[2][1], positions[0][0], positions[2][0],
+                positions[0][2], positions[2][2]);
     }
 }
