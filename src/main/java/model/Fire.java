@@ -7,7 +7,7 @@ public class Fire {
     // la positions des feux
     private Set<Position> firePositions;
     // les voisins de chaeque position
-    private Map<Position, List<Position>> neighbors;
+    Map<Position, List<Position>> neighbors;
     // cmpt de tours
     private int step;
 
