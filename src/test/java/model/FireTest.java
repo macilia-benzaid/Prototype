@@ -67,4 +67,18 @@ class FireTest {
         assertThat(fire.getFirePositions()).isEmpty();
         assertThat(fire.getStep()).isEqualTo(0);
     }
+
+    @Test
+    void updateFiresTest() {
+        // Tour 0
+        Position pos = positions[1][1];
+        fire.addFire(pos);
+        List<Position> newFires = fire.updateFires();
+        assertThat(newFires).containsExactlyInAnyOrder(positions[0][1], positions[1][0],
+                positions[1][2], positions[2][1]);
+
+        // Tou 1 y aura pas de nouveaux feux
+        newFires = fire.updateFires();
+        assertThat(newFires).isEmpty();
+    }
 }

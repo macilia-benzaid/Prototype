@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="model.FireTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2025-11-12T18:01:51" hostname="macilia-HP-EliteBook-840-G6" time="0.099">
+<testsuite name="model.FireTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-11-12T18:40:18" hostname="macilia-HP-EliteBook-840-G6" time="0.119">
   <properties/>
-  <testcase name="ResetTest()" classname="model.FireTest" time="0.082"/>
-  <testcase name="testAddExtinguishOnFire()" classname="model.FireTest" time="0.014"/>
+  <testcase name="ResetTest()" classname="model.FireTest" time="0.094"/>
+  <testcase name="updateFiresTest()" classname="model.FireTest" time="0.013"/>
+  <testcase name="testAddExtinguishOnFire()" classname="model.FireTest" time="0.006"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
