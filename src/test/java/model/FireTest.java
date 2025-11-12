@@ -1,5 +1,60 @@
 package model;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import util.Position;
+import static org.assertj.core.api.Assertions.*;
+
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 class FireTest {
 
+    private Fire fire;
+    private Map<Position, List<Position>> neighbors;
+    private Position[][] positions;
+
+    @BeforeEach
+    void position() {
+        int rows = 3;
+        int cols = 3;
+        positions = new Position[rows][cols];
+        neighbors = new HashMap<>();
+
+        // la meme chose que dans FirefighterBoard
+        for (int column = 0; column < cols; column++)
+            for (int row = 0; row < rows; row++)
+                positions[row][column] = new Position(row, column);
+
+        for (int column = 0; column < cols; column++)
+            for (int row = 0; row < rows; row++) {
+                List<Position> list = new ArrayList<>();
+                if (row > 0) list.add(positions[row - 1][column]);
+                if (column > 0) list.add(positions[row][column - 1]);
+                if (row < rows - 1) list.add(positions[row + 1][column]);
+                if (column < cols - 1) list.add(positions[row][column + 1]);
+                neighbors.put(positions[row][column], list);
+            }
+        fire = new Fire(neighbors);
+    }
+
+    @Test
+    void testAddExtinguishOnFire() {
+        Position pos = positions[1][1];
+        Position pos1 = positions[2][2];
+        assertThat(fire.isOnFire(pos)).isFalse();
+        fire.addFire(pos);
+        assertThat(fire.isOnFire(pos)).isTrue();
+        assertThat(fire.getFirePositions()).containsExactly(pos);
+        fire.addFire(pos1);
+        assertThat(fire.isOnFire(pos1)).isTrue();
+        fire.extinguish(pos);
+        assertThat(fire.isOnFire(pos)).isFalse();
+        assertThat(fire.getFirePositions()).containsExactly(pos1);
+        fire.extinguish(pos1);
+        assertThat(fire.getFirePositions()).isEmpty();
+    }
 }
