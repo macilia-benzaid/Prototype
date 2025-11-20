@@ -12,6 +12,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final int initialFirefighterCount;
 
   private FireSpread fireSpread = new SimpleFireSpread();
+  private ExtinguishPolicy extinguishPolicy = new SimpleExtinguish();
   private final TargetStrategy targetStrategy = new TargetStrategy();
 
   private List<Fire> fires;
@@ -19,6 +20,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
   private Map<Position, List<Position>> neighbors = new HashMap();
   private final Position[][] positions;
+
   private int step = 0;
   private final Random randomGenerator = new Random();
 
@@ -62,14 +64,22 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       this.fireSpread = policy;
     }
 
+   // Ajout de la méthode set ExtinguishPolicy
+   public void setExtinguishPolicy(ExtinguishPolicy policy) {
+      this.extinguishPolicy = policy;
+   }
+
   @Override
   public List<ModelElement> getState(Position position) {
     List<ModelElement> result = new ArrayList<>();
+
     for (FireFighter firefighter : firefighters)
       if (firefighter.getPosition().equals(position))
         result.add(ModelElement.FIREFIGHTER);
+
     if (fires.stream().anyMatch(f -> f.getPosition().equals(position)))
       result.add(ModelElement.FIRE);
+
     return result;
   }
 
@@ -82,6 +92,11 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   public int columnCount() {
     return columnCount;
   }
+
+    @Override
+    public int stepNumber() {
+        return step;
+    }
 
   public List<Position> updateToNextGeneration() {
     List<Position> modifiedPositions = updateFirefighters();
@@ -101,11 +116,6 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
     modifiedPositions.addAll(newFirePositions);
     return modifiedPositions;
-  }
-
-  @Override
-  public int stepNumber() {
-      return step;
   }
 
   private List<Position> updateFirefighters() {
