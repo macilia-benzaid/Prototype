@@ -11,8 +11,10 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final int initialFireCount;
   private final int initialFirefighterCount;
   private final TargetStrategy targetStrategy = new TargetStrategy();
-  private List<Position> firefighterPositions;
-  private Set<Position> firePositions;
+
+  private List<Fire> fires;
+  private List<FireFighter> firefighters;
+
   private Map<Position, List<Position>> neighbors = new HashMap();
   private final Position[][] positions;
   private int step = 0;
@@ -40,12 +42,13 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   }
 
   public void initializeElements() {
-    firefighterPositions = new ArrayList<>();
-    firePositions = new HashSet<>();
+    firefighters = new ArrayList<>();
+    fires = new ArrayList<>();
+
     for (int index = 0; index < initialFireCount; index++)
-      firePositions.add(randomPosition());
+      fires.add(new Fire(randomPosition()));
     for (int index = 0; index < initialFirefighterCount; index++)
-      firefighterPositions.add(randomPosition());
+      firefighters.add(new FireFighter(targetStrategy, randomPosition()));
   }
 
   private Position randomPosition() {
@@ -55,10 +58,10 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   @Override
   public List<ModelElement> getState(Position position) {
     List<ModelElement> result = new ArrayList<>();
-    for (Position firefighterPosition : firefighterPositions)
-      if (firefighterPosition.equals(position))
+    for (FireFighter firefighter : firefighters)
+      if (firefighter.getPosition().equals(position))
         result.add(ModelElement.FIREFIGHTER);
-    if (firePositions.contains(position))
+    if (fires.stream().anyMatch(f -> f.getPosition().equals(position)))
       result.add(ModelElement.FIRE);
     return result;
   }
@@ -82,12 +85,15 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
   private List<Position> updateFires() {
     List<Position> modifiedPositions = new ArrayList<>();
+
     if (step % 2 == 0) {
       List<Position> newFirePositions = new ArrayList<>();
-      for (Position fire : firePositions) {
-        newFirePositions.addAll(neighbors.get(fire));
+      for (Fire fire : fires) {
+        newFirePositions.addAll(neighbors.get(fire.getPosition()));
       }
-      firePositions.addAll(newFirePositions);
+      for(Position position : newFirePositions) {
+          fires.add(new Fire(position));
+      }
       modifiedPositions.addAll(newFirePositions);
     }
     return modifiedPositions;
@@ -96,27 +102,28 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
   @Override
   public int stepNumber() {
-    return step;
+      return step;
   }
 
   private List<Position> updateFirefighters() {
     List<Position> modifiedPosition = new ArrayList<>();
-    List<Position> firefighterNewPositions = new ArrayList<>();
-    for (Position firefighterPosition : firefighterPositions) {
-      Position newFirefighterPosition =
-              targetStrategy.neighborClosestToFire(firefighterPosition,
-                      firePositions, neighbors);
-      firefighterNewPositions.add(newFirefighterPosition);
-      extinguish(newFirefighterPosition);
-      modifiedPosition.add(firefighterPosition);
-      modifiedPosition.add(newFirefighterPosition);
-      List<Position> neighborFirePositions = neighbors.get(newFirefighterPosition).stream()
-              .filter(firePositions::contains).toList();
-      for (Position firePosition : neighborFirePositions)
-        extinguish(firePosition);
-      modifiedPosition.addAll(neighborFirePositions);
-    }
-    firefighterPositions = firefighterNewPositions;
+    List<FireFighter> newfirefighters = new ArrayList<>();
+
+    for (FireFighter firefighter : firefighters) {
+        Position newFirefighterPosition =
+              targetStrategy.neighborClosestToFire(firefighter.getPosition(),
+                      fires.stream().map(Fire::getPosition).toList(), neighbors);
+
+        newfirefighters.add(new FireFighter(targetStrategy, newFirefighterPosition));
+        extinguish(newFirefighterPosition);
+        modifiedPosition.add(firefighter.getPosition());
+        modifiedPosition.add(newFirefighterPosition);
+
+         for (Position firePosition : neighbors.get(newFirefighterPosition)) {
+            extinguish(firePosition);
+            modifiedPosition.addAll(Collections.singleton(firePosition));
+    }}
+    firefighters = newfirefighters;
     return modifiedPosition;
   }
 
@@ -127,20 +134,20 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   }
 
   private void extinguish(Position position) {
-    firePositions.remove(position);
+    fires.removeIf(f -> f.getPosition().equals(position));
   }
 
 
   @Override
   public void setState(List<ModelElement> state, Position position) {
-    firePositions.remove(position);
+    fires.remove(position);
     for (; ; ) {
-      if (!firefighterPositions.remove(position)) break;
+      if (!firefighters.remove(position)) break;
     }
     for (ModelElement element : state) {
       switch (element) {
-        case FIRE -> firePositions.add(position);
-        case FIREFIGHTER -> firefighterPositions.add(position);
+        case FIRE -> fires.add(new Fire(position));
+        case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
       }
     }
   }
