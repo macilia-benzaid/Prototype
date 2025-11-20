@@ -10,6 +10,8 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final int rowCount;
   private final int initialFireCount;
   private final int initialFirefighterCount;
+
+  private FireSpread fireSpread = new SimpleFireSpread();
   private final TargetStrategy targetStrategy = new TargetStrategy();
 
   private List<Fire> fires;
@@ -23,7 +25,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
     this.columnCount = columnCount;
     this.rowCount = rowCount;
-    this.positions = new Position[rowCount][columnCount];
+      this.positions = new Position[rowCount][columnCount];
     for (int column = 0; column < columnCount; column++)
       for (int row = 0; row < rowCount; row++)
         positions[row][column] = new Position(row, column);
@@ -54,6 +56,11 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private Position randomPosition() {
     return new Position(randomGenerator.nextInt(rowCount), randomGenerator.nextInt(columnCount));
   }
+
+  // Ajout de la méthode set FireSpread
+    public void setFireSpread(FireSpread policy) {
+      this.fireSpread = policy;
+    }
 
   @Override
   public List<ModelElement> getState(Position position) {
@@ -86,18 +93,14 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private List<Position> updateFires() {
     List<Position> modifiedPositions = new ArrayList<>();
 
-    if (step % 2 == 0) {
-      List<Position> newFirePositions = new ArrayList<>();
-      for (Fire fire : fires) {
-        newFirePositions.addAll(neighbors.get(fire.getPosition()));
-      }
-      for(Position position : newFirePositions) {
+    List<Position> newFirePositions = fireSpread.modifiedPositions(fires, neighbors, step);
+
+    for(Position position : newFirePositions) {
           fires.add(new Fire(position));
       }
-      modifiedPositions.addAll(newFirePositions);
-    }
-    return modifiedPositions;
 
+    modifiedPositions.addAll(newFirePositions);
+    return modifiedPositions;
   }
 
   @Override
