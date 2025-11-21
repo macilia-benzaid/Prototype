@@ -20,10 +20,4 @@ public class FireFighter {
     public Position getPosition() {
         return position;
     }
-
-    public void move(Position newPosition) {
-        this.position = newPosition;
-    }
-
-
 }

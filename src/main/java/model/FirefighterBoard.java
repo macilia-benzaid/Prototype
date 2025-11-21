@@ -77,9 +77,9 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       if (firefighter.getPosition().equals(position))
         result.add(ModelElement.FIREFIGHTER);
 
-    if (fires.stream().anyMatch(f -> f.getPosition().equals(position)))
-      result.add(ModelElement.FIRE);
-
+    if(fires.stream().anyMatch(f -> f.getPosition().equals(position))) {
+        result.add(ModelElement.FIRE);
+    }
     return result;
   }
 
@@ -125,16 +125,18 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     for (FireFighter firefighter : firefighters) {
         Position newFirefighterPosition =
               targetStrategy.neighborClosestToFire(firefighter.getPosition(),
-                      fires.stream().map(Fire::getPosition).toList(), neighbors);
+                      fires.stream().map(f -> f.getPosition()).toList(), neighbors);
 
         newfirefighters.add(new FireFighter(targetStrategy, newFirefighterPosition));
         extinguish(newFirefighterPosition);
         modifiedPosition.add(firefighter.getPosition());
         modifiedPosition.add(newFirefighterPosition);
 
-         for (Position firePosition : neighbors.get(newFirefighterPosition)) {
+        List<Position> neighborFirePositions = neighbors.get(newFirefighterPosition).stream()
+                .filter(fires::contains).toList();
+        for (Position firePosition :neighborFirePositions) {
             extinguish(firePosition);
-            modifiedPosition.addAll(Collections.singleton(firePosition));
+            modifiedPosition.addAll(neighborFirePositions);
     }}
     firefighters = newfirefighters;
     return modifiedPosition;
@@ -147,15 +149,15 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   }
 
   private void extinguish(Position position) {
-    fires.removeIf(f -> f.getPosition().equals(position));
+      fires.removeIf(f -> f.getPosition().equals(position));
   }
 
 
   @Override
   public void setState(List<ModelElement> state, Position position) {
-    fires.remove(position);
+    extinguish(position);
     for (; ; ) {
-      if (!firefighters.remove(position)) break;
+      if (!firefighters.removeIf(ff -> ff.getPosition().equals(position))) break;
     }
     for (ModelElement element : state) {
       switch (element) {
