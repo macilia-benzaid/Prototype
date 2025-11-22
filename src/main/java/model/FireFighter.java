@@ -20,4 +20,17 @@ public class FireFighter {
     public Position getPosition() {
         return position;
     }
+
+    public TargetStrategy getTargetStrategy() {
+        return targetStrategy;
+    }
+
+    public Position moveTowardsFire(List<Fire> fires, Map<Position, List<Position>> neighbors) {
+        List<Position> positions = new ArrayList<>();
+        for(Fire fire : fires) {
+            positions = Collections.singletonList(fire.getPosition());
+        }
+        position = targetStrategy.neighborClosestToFire(position, positions, neighbors);
+        return position;
+    }
 }

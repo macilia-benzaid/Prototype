@@ -13,9 +13,14 @@ public class SimpleFireSpread implements FireSpread {
         if (step % 2 != 0) {
             return newFirePositions;
         }
-
-        for (Fire fire : fires) {
-            newFirePositions.addAll(neighbors.get(fire.getPosition()));
+        else {
+            for (Fire fire : fires) {
+                for (Position pos : neighbors.get(fire.getPosition())) {
+                    if (fires.stream().noneMatch(f -> f.getPosition().equals(pos))) {
+                        newFirePositions.add(pos);
+                    }
+                }
+            }
         }
         return newFirePositions;
 }}

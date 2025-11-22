@@ -8,7 +8,6 @@ import java.util.Map;
 public class SimpleExtinguish implements  ExtinguishPolicy {
     @Override
     public List<Position> extinguishPositions(FireFighter fireFighter, Map<Position, List<Position>> neighbors) {
-
-        return List.of();
+        return neighbors.getOrDefault(fireFighter.getPosition(), List.of());
     }
 }
