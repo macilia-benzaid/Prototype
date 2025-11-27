@@ -3,6 +3,7 @@ package model;
 import util.Position;
 import util.TargetStrategy;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class FirefighterBoard implements Board<List<ModelElement>> {
@@ -11,18 +12,17 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final int initialFireCount;
   private final int initialFirefighterCount;
 
-  private List<Fire> fires;
-  private List<FireFighter> firefighters;
-
   private Map<Position, List<Position>> neighbors = new HashMap();
   private final Position[][] positions;
 
-  private FireSpread fireSpread = new SimpleFireSpread();
-  private ExtinguishPolicy extinguishPolicy = new SimpleExtinguish();
-  private final TargetStrategy targetStrategy = new TargetStrategy();
-  private Manager fireManager;
+  private List<Fire> fires;
+  private List<FireFighter> firefighters;
 
-  private int step = 0;
+  private final TargetStrategy targetStrategy = new TargetStrategy();
+
+  private FireManager fireManager;
+  private FireFighterManager firefighterManager;
+    private int step = 0;
   private final Random randomGenerator = new Random();
 
   public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
@@ -44,7 +44,6 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     this.initialFireCount = initialFireCount;
     this.initialFirefighterCount = initialFirefighterCount;
     initializeElements();
-    this.fireManager = new FireManager(fires, fireSpread, neighbors);
   }
 
   public void initializeElements() {
@@ -52,24 +51,17 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     fires = new ArrayList<>();
 
     for (int index = 0; index < initialFireCount; index++)
-      fires.add(new Fire(randomPosition(), fireSpread));
+      fires.add(new Fire(randomPosition()));
     for (int index = 0; index < initialFirefighterCount; index++)
       firefighters.add(new FireFighter(targetStrategy, randomPosition()));
+
+      fireManager = new FireManager(fires, neighbors);
+      firefighterManager = new FireFighterManager(firefighters, neighbors);
   }
 
   private Position randomPosition() {
     return new Position(randomGenerator.nextInt(rowCount), randomGenerator.nextInt(columnCount));
   }
-
-  // Ajout de la méthode set FireSpread
-    public void setFireSpread(FireSpread policy) {
-      this.fireSpread = policy;
-    }
-
-   // Ajout de la méthode set ExtinguishPolicy
-   public void setExtinguishPolicy(ExtinguishPolicy policy) {
-      this.extinguishPolicy = policy;
-   }
 
   @Override
   public List<ModelElement> getState(Position position) {
@@ -101,49 +93,22 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     }
 
   public List<Position> updateToNextGeneration() {
-    List<Position> modifiedPositions = updateFirefighters();
-    modifiedPositions.addAll(fireManager.update());
-    step++;
-    return modifiedPositions;
-  }
+      step++;
+      List<Position> modified = new ArrayList<>();
 
- /*  private List<Position> updateFires() {
-    List<Position> modifiedPositions = new ArrayList<>();
+      // les feux actuels
+      Set<Position> firePositions = fires.stream().map(Fire::getPosition).collect(Collectors.toSet());
 
-    List<Position> newFirePositions = fireSpread.modifiedPositions(fires, neighbors, step);
+      // firefighter update
+      modified.addAll(firefighterManager.update(step,  firePositions));
 
-    for(Position position : newFirePositions) {
-          fires.add(new Fire(position));
-      }
+      // retirer les feux eteints
+      fireManager.removeExtinguishedFires(firePositions);
 
-    modifiedPositions.addAll(newFirePositions);
-    return modifiedPositions;
-  }
-  */
+      // propagation du feu
+      modified.addAll(fireManager.update(step));
 
-
-    private List<Position> updateFirefighters() {
-    List<Position> modifiedPosition = new ArrayList<>();
-    List<FireFighter> newfirefighters = new ArrayList<>();
-
-    for (FireFighter firefighter : firefighters) {
-        Position newFirefighterPosition =
-              targetStrategy.neighborClosestToFire(firefighter.getPosition(),
-                      fires.stream().map(f -> f.getPosition()).toList(), neighbors);
-
-        newfirefighters.add(new FireFighter(targetStrategy, newFirefighterPosition));
-        extinguish(newFirefighterPosition);
-        modifiedPosition.add(firefighter.getPosition());
-        modifiedPosition.add(newFirefighterPosition);
-
-        List<Position> neighborFirePositions = neighbors.get(newFirefighterPosition).stream()
-                .filter(pos -> fires.stream().anyMatch(f -> f.getPosition().equals(pos))).toList();
-        for (Position firePosition :neighborFirePositions) {
-            extinguish(firePosition);
-            modifiedPosition.addAll(neighborFirePositions);
-    }}
-    firefighters = newfirefighters;
-    return modifiedPosition;
+     return modified;
   }
 
   @Override
@@ -152,21 +117,16 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     initializeElements();
   }
 
-  private void extinguish(Position position) {
-      fires.removeIf(f -> f.getPosition().equals(position));
-  }
-
-
   @Override
   public void setState(List<ModelElement> state, Position position) {
-    extinguish(position);
-    for (; ; ) {
-      if (!firefighters.removeIf(ff -> ff.getPosition().equals(position))) break;
-    }
-    for (ModelElement element : state) {
-      switch (element) {
-        case FIRE -> fires.add(new Fire(position, fireSpread));
-        case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
+      // supprmier les fireghters et fires a cette position
+      fires.removeIf(f -> f.getPosition().equals(position));
+      firefighters.removeIf(ff -> ff.getPosition().equals(position));
+
+      for (ModelElement element : state) {
+        switch (element) {
+            case FIRE -> fires.add(new Fire(position));
+            case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
       }
     }
   }

@@ -2,39 +2,46 @@ package model;
 
 import util.Position;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
-public class FireManager implements Manager {
-    List<Fire> fires = new ArrayList<>();
-    private Map<Position, List<Position>> neighbors;
-    private FireSpread fireSpread;
-    int step;
+public class FireManager implements  Manager {
+    private final List<Fire> fires;
+    private final Map<Position, List<Position>> neighbors;
 
-    public FireManager(List<Fire> fires, FireSpread fireSpread, Map<Position, List<Position>> neighbors) {
+    public FireManager(List<Fire> fires, Map<Position, List<Position>> neighbors) {
         this.fires = fires;
-        this.fireSpread = fireSpread;
         this.neighbors = neighbors;
     }
 
     @Override
-    public List<Position> update() {
+    public List<Position> update(int step) {
         List<Position> modifiedPositions = new ArrayList<>();
 
-        List<Position> newFirePositions = fireSpread.modifiedPositions(fires, neighbors, step);
+        if (step % 2 == 0) {
+            // récuperer les positions des feux
+            Set<Position> FirePositions = fires.stream().map(Fire::getPosition).collect(Collectors.toSet());
+            List<Fire> newFires = new ArrayList<>();
 
-        for(Position pos : newFirePositions) {
-            if(! fires.stream().anyMatch(f -> f.getPosition().equals(pos))) {
-                fires.add(new Fire(pos, fireSpread));
-                modifiedPositions.add(pos);
-        }}
+            for (Fire fire : fires) {
+                // Pour chaque fire, on fais un update et on ajoute les positions
+                List<Position> Positions = fire.update(FirePositions, neighbors, step);
+                modifiedPositions.addAll(Positions);
 
-        step++;
+                // cette boucle c'est pour éviter les doublons
+                for (Position pos : Positions) {
+                    if (fires.stream().noneMatch(f -> f.getPosition().equals(pos))) {
+                        newFires.add(new Fire(pos));
+                    }
+                }
+            }
+
+            fires.addAll(newFires);
+        }
         return modifiedPositions;
     }
 
-    public List<Fire> getFires() {
-        return fires;
+    public void removeExtinguishedFires(Set<Position> Positions) {
+        fires.removeIf(f -> !Positions.contains(f.getPosition()));
     }
 }
