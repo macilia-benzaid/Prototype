@@ -37,6 +37,6 @@ public class MotorizedFireFighter extends FireFighter {
 
   @Override
   public ModelElement getType() {
-    return ModelElement.FIREFIGHTER;
+    return ModelElement.MOTORIZED_FIREFIGHTER;
   }
 }

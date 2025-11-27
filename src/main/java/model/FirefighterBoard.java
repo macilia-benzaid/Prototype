@@ -32,12 +32,12 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final Random randomGenerator = new Random();
 
   // ADDED : initial number of clouds
-  private final int initialCloudCount = 3;
+  private int initialCloudCount = 3;
 
   // ADDED : initial number of motorized firefighters
-  private final int initialMotorizedCount = 2;
+  private int initialMotorizedCount = 2;
 
-  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
+  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount, int initialCloudCount, int initialMotorizedCount) {
     this.columnCount = columnCount;
     this.rowCount = rowCount;
       this.positions = new Position[rowCount][columnCount];
@@ -55,6 +55,8 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       }
     this.initialFireCount = initialFireCount;
     this.initialFirefighterCount = initialFirefighterCount;
+    this.initialMotorizedCount = initialMotorizedCount;
+    this.initialCloudCount = initialCloudCount;
     initializeElements();
   }
 
@@ -97,7 +99,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     // ADDED : motorized firefighters (same icon)
     for (MotorizedFireFighter mff : motorizedFirefighters)
       if (mff.getPosition().equals(position))
-        result.add(ModelElement.FIREFIGHTER);
+        result.add(ModelElement.MOTORIZED_FIREFIGHTER);
 
     if(fires.stream().anyMatch(f -> f.getPosition().equals(position))) {
         result.add(ModelElement.FIRE);
@@ -172,6 +174,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
             case FIRE -> fires.add(new Fire(position));
             case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
             case CLOUD -> clouds.add(new Cloud(position));   // ADDED
+            case MOTORIZED_FIREFIGHTER ->  motorizedFirefighters.add(new MotorizedFireFighter(targetStrategy, position));
         }
     }
   }
