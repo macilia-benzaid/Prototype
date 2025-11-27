@@ -5,152 +5,163 @@ import util.TargetStrategy;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
 public class FirefighterBoard implements Board<List<ModelElement>> {
+
   private final int columnCount;
   private final int rowCount;
   private final int initialFireCount;
   private final int initialFirefighterCount;
 
-  private Map<Position, List<Position>> neighbors = new HashMap();
+  private final Map<Position, List<Position>> neighbors = new HashMap<>();
   private final Position[][] positions;
 
   private List<Fire> fires;
   private List<FireFighter> firefighters;
-
-  // ADDED : list of motorized firefighters
   private List<MotorizedFireFighter> motorizedFirefighters;
-
-  // ADDED : list of clouds
   private List<Cloud> clouds;
 
   private final TargetStrategy targetStrategy = new TargetStrategy();
-
   private FireManager fireManager;
   private FireFighterManager firefighterManager;
-    private int step = 0;
-  private final Random randomGenerator = new Random();
 
-  // ADDED : initial number of clouds
-  private int initialCloudCount = 3;
+  private TerrainManager terrainManager;
 
-  // ADDED : initial number of motorized firefighters
-  private int initialMotorizedCount = 2;
+  private ElementFactory elementFactory;
+  private SimulationEngine simulationEngine;
 
-  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount, int initialCloudCount, int initialMotorizedCount) {
+  private int step = 0;
+  private final Random random = new Random();
+
+  private final int initialCloudCount = 3;
+  private final int initialMotorizedCount = 2;
+
+  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
+
     this.columnCount = columnCount;
     this.rowCount = rowCount;
-      this.positions = new Position[rowCount][columnCount];
-    for (int column = 0; column < columnCount; column++)
-      for (int row = 0; row < rowCount; row++)
-        positions[row][column] = new Position(row, column);
-    for (int column = 0; column < columnCount; column++)
-      for (int row = 0; row < rowCount; row++) {
-        List<Position> list = new ArrayList<>();
-        if (row > 0) list.add(positions[row - 1][column]);
-        if (column > 0) list.add(positions[row][column - 1]);
-        if (row < rowCount - 1) list.add(positions[row + 1][column]);
-        if (column < columnCount - 1) list.add(positions[row][column + 1]);
-        neighbors.put(positions[row][column], list);
-      }
     this.initialFireCount = initialFireCount;
     this.initialFirefighterCount = initialFirefighterCount;
-    this.initialMotorizedCount = initialMotorizedCount;
-    this.initialCloudCount = initialCloudCount;
+
+    positions = new Position[rowCount][columnCount];
+    initPositions();
+    initNeighbors();
+
+    // factory temporaire (terrain ajouté plus tard)
+    this.elementFactory = new ElementFactory(targetStrategy, null);
+
     initializeElements();
   }
 
-  public void initializeElements() {
-    firefighters = new ArrayList<>();
-    fires = new ArrayList<>();
-    // ADDED
-    motorizedFirefighters = new ArrayList<>();
+  // -----------------------------------------------------
+  // TERRAIN MANAGER
+  // -----------------------------------------------------
+  public void setTerrainManager(TerrainManager tm) {
+    this.terrainManager = tm;
+    this.elementFactory = new ElementFactory(targetStrategy, tm);
+  }
 
-    // ADDED
-    clouds = new ArrayList<>();
-    for (int index = 0; index < initialFireCount; index++)
-      fires.add(new Fire(randomPosition()));
-    for (int index = 0; index < initialFirefighterCount; index++)
-      firefighters.add(new FireFighter(targetStrategy, randomPosition()));
-    // ADDED : create motorized firefighters
-    for (int i = 0; i < initialMotorizedCount; i++)
-      motorizedFirefighters.add(new MotorizedFireFighter(targetStrategy, randomPosition()));
+  // -----------------------------------------------------
+  // INITIALISATION
+  // -----------------------------------------------------
 
-    // ADDED : create clouds
-    for (int i = 0; i < initialCloudCount; i++)
-      clouds.add(new Cloud(randomPosition()));
+  private void initPositions() {
+    for (int r = 0; r < rowCount; r++)
+      for (int c = 0; c < columnCount; c++)
+        positions[r][c] = new Position(r, c);
+  }
 
-    fireManager = new FireManager(fires, neighbors);
-    firefighterManager = new FireFighterManager(firefighters, neighbors);
+  private void initNeighbors() {
+    for (int r = 0; r < rowCount; r++) {
+      for (int c = 0; c < columnCount; c++) {
+        List<Position> list = new ArrayList<>();
+        if (r > 0) list.add(positions[r - 1][c]);
+        if (c > 0) list.add(positions[r][c - 1]);
+        if (r < rowCount - 1) list.add(positions[r + 1][c]);
+        if (c < columnCount - 1) list.add(positions[r][c + 1]);
+        neighbors.put(positions[r][c], list);
+      }
+    }
   }
 
   private Position randomPosition() {
-    return new Position(randomGenerator.nextInt(rowCount), randomGenerator.nextInt(columnCount));
+    return new Position(random.nextInt(rowCount), random.nextInt(columnCount));
   }
 
+  public void initializeElements() {
+
+    fires = new ArrayList<>();
+    firefighters = new ArrayList<>();
+    motorizedFirefighters = new ArrayList<>();
+    clouds = new ArrayList<>();
+
+    // FEUX
+    for (int i = 0; i < initialFireCount; i++)
+      fires.add(elementFactory.createFire(randomPosition()));
+
+    // POMPIERS
+    for (int i = 0; i < initialFirefighterCount; i++)
+      firefighters.add(elementFactory.createFireFighter(randomPosition()));
+
+    // MOTORISÉS
+    for (int i = 0; i < initialMotorizedCount; i++)
+      motorizedFirefighters.add(elementFactory.createMotorizedFireFighter(randomPosition()));
+
+    // NUAGES
+    for (int i = 0; i < initialCloudCount; i++)
+      clouds.add(elementFactory.createCloud(randomPosition()));
+
+    fireManager = new FireManager(fires, neighbors);
+    firefighterManager = new FireFighterManager(firefighters, neighbors);
+
+    simulationEngine = new SimulationEngine(
+      fireManager,
+      firefighterManager,
+      motorizedFirefighters,
+      clouds,
+      neighbors
+    );
+  }
+
+  // -----------------------------------------------------
+  // GETTERS
+  // -----------------------------------------------------
+
   @Override
-  public List<ModelElement> getState(Position position) {
+  public List<ModelElement> getState(Position p) {
     List<ModelElement> result = new ArrayList<>();
 
-    for (FireFighter firefighter : firefighters)
-      if (firefighter.getPosition().equals(position))
-        result.add(ModelElement.FIREFIGHTER);
+    for (Fire f : fires)
+      if (f.getPosition().equals(p)) result.add(ModelElement.FIRE);
 
-    // ADDED : motorized firefighters (same icon)
-    for (MotorizedFireFighter mff : motorizedFirefighters)
-      if (mff.getPosition().equals(position))
-        result.add(ModelElement.MOTORIZED_FIREFIGHTER);
+    for (FireFighter ff : firefighters)
+      if (ff.getPosition().equals(p)) result.add(ModelElement.FIREFIGHTER);
 
-    if(fires.stream().anyMatch(f -> f.getPosition().equals(position))) {
-        result.add(ModelElement.FIRE);
-    }
-    // ADDED : clouds
-    if (clouds.stream().anyMatch(c -> c.getPosition().equals(position))) {
-      result.add(ModelElement.CLOUD);
-    }
+    for (MotorizedFireFighter mf : motorizedFirefighters)
+      if (mf.getPosition().equals(p)) result.add(ModelElement.MOTORIZED_FIREFIGHTER);
+
+    for (Cloud c : clouds)
+      if (c.getPosition().equals(p)) result.add(ModelElement.CLOUD);
+
     return result;
   }
 
-  @Override
-  public int rowCount() {
-    return rowCount;
-  }
+  @Override public int rowCount() { return rowCount; }
+  @Override public int columnCount() { return columnCount; }
+  @Override public int stepNumber() { return step; }
+
+  // -----------------------------------------------------
+  // SIMULATION
+  // -----------------------------------------------------
 
   @Override
-  public int columnCount() {
-    return columnCount;
-  }
-
-    @Override
-    public int stepNumber() {
-        return step;
-    }
-
   public List<Position> updateToNextGeneration() {
-      step++;
-      List<Position> modified = new ArrayList<>();
-
-      // les feux actuels
-      Set<Position> firePositions = fires.stream().map(Fire::getPosition).collect(Collectors.toSet());
-
-      // firefighter update
-      modified.addAll(firefighterManager.update(step,  firePositions));
-      // ADDED : motorized firefighters act
-      for (MotorizedFireFighter mff : motorizedFirefighters)
-        modified.addAll(mff.update(firePositions, neighbors, step));
-
-      // ADDED : clouds act
-      for (Cloud cloud : clouds)
-        modified.addAll(cloud.update(firePositions, neighbors, step));
-
-      // retirer les feux eteints
-      fireManager.removeExtinguishedFires(firePositions);
-
-      // propagation du feu
-      modified.addAll(fireManager.update(step));
-
-     return modified;
+    step++;
+    return simulationEngine.updateStep(step);
   }
+
+  // -----------------------------------------------------
+  // RESET
+  // -----------------------------------------------------
 
   @Override
   public void reset() {
@@ -158,24 +169,25 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     initializeElements();
   }
 
+  // -----------------------------------------------------
+  // SETSTATE
+  // -----------------------------------------------------
+
   @Override
-  public void setState(List<ModelElement> state, Position position) {
-      // supprmier les fireghters et fires a cette position
-      fires.removeIf(f -> f.getPosition().equals(position));
-      firefighters.removeIf(ff -> ff.getPosition().equals(position));
-      // ADDED
-      motorizedFirefighters.removeIf(mff -> mff.getPosition().equals(position));
+  public void setState(List<ModelElement> state, Position pos) {
 
-      // ADDED
-      clouds.removeIf(c -> c.getPosition().equals(position));
+    fires.removeIf(f -> f.getPosition().equals(pos));
+    firefighters.removeIf(f -> f.getPosition().equals(pos));
+    motorizedFirefighters.removeIf(f -> f.getPosition().equals(pos));
+    clouds.removeIf(c -> c.getPosition().equals(pos));
 
-      for (ModelElement element : state) {
-        switch (element) {
-            case FIRE -> fires.add(new Fire(position));
-            case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
-            case CLOUD -> clouds.add(new Cloud(position));   // ADDED
-            case MOTORIZED_FIREFIGHTER ->  motorizedFirefighters.add(new MotorizedFireFighter(targetStrategy, position));
-        }
+    for (ModelElement e : state) {
+      switch (e) {
+        case FIRE -> fires.add(elementFactory.createFire(pos));
+        case FIREFIGHTER -> firefighters.add(elementFactory.createFireFighter(pos));
+        case MOTORIZED_FIREFIGHTER -> motorizedFirefighters.add(elementFactory.createMotorizedFireFighter(pos));
+        case CLOUD -> clouds.add(elementFactory.createCloud(pos));
+      }
     }
   }
 }

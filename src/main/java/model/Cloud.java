@@ -1,13 +1,15 @@
 package model;
 
 import util.Position;
-
 import java.util.*;
 
 public class Cloud implements Actor {
 
   private Position position;
   private final Random random = new Random();
+
+  // Permet d'activer ou non l'extinction des feux adjacents
+  private static final boolean EXTINGUISH_AROUND = true;
 
   public Cloud(Position position) {
     this.position = position;
@@ -18,46 +20,42 @@ public class Cloud implements Actor {
     return position;
   }
 
-  /**
-   * Cloud behavior for Task 2:
-   * - Moves randomly to one adjacent cell each turn
-   * - Extinguishes any fire on its new position
-   * - (Optional extension) Extinguishes fires in neighboring cells too — uncomment if desired
-   */
   @Override
   public List<Position> update(Set<Position> firePositions,
     Map<Position, List<Position>> neighbors,
     int step) {
 
     List<Position> modified = new ArrayList<>();
-
-    // --- 1. Determine neighbors ---
     List<Position> adj = neighbors.getOrDefault(position, Collections.emptyList());
 
-    // Save old position for board refresh
     Position oldPos = position;
-    modified.add(oldPos);
 
-    // --- 2. Move randomly (if possible) ---
+    // --- Déplacement aléatoire ---
     if (!adj.isEmpty()) {
       position = adj.get(random.nextInt(adj.size()));
     }
 
-    // New position must be refreshed visually
-    modified.add(position);
+    // On rafraîchit l’ancienne et la nouvelle position uniquement si elles diffèrent
+    if (!position.equals(oldPos)) {
+      modified.add(oldPos);
+      modified.add(position);
+    } else {
+      modified.add(position); // si pas de mouvement, une seule maj
+    }
 
-    // --- 3. Extinguish fire on the cloud’s position ---
+    // --- Extinction du feu sur la position du nuage ---
     if (firePositions.remove(position)) {
       modified.add(position);
     }
 
-    // --- 4. OPTIONAL: Extinguish adjacent fire too ---
-        for (Position p : neighbors.getOrDefault(position, Collections.emptyList())) {
-            if (firePositions.remove(p)) {
-                modified.add(p);
-            }
+    // --- Extinction adjacente optionnelle ---
+    if (EXTINGUISH_AROUND) {
+      for (Position p : neighbors.getOrDefault(position, Collections.emptyList())) {
+        if (firePositions.remove(p)) {
+          modified.add(p);
         }
-
+      }
+    }
 
     return modified;
   }

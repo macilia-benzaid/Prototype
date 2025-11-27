@@ -1,11 +1,11 @@
 package model;
 
 import util.Position;
-
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class FireManager implements  Manager {
+public class FireManager implements Manager {
+
     private final List<Fire> fires;
     private final Map<Position, List<Position>> neighbors;
 
@@ -14,34 +14,53 @@ public class FireManager implements  Manager {
         this.neighbors = neighbors;
     }
 
-    @Override
-    public List<Position> update(int step) {
-        List<Position> modifiedPositions = new ArrayList<>();
-
-        if (step % 2 == 0) {
-            // récuperer les positions des feux
-            Set<Position> FirePositions = fires.stream().map(Fire::getPosition).collect(Collectors.toSet());
-            List<Fire> newFires = new ArrayList<>();
-
-            for (Fire fire : fires) {
-                // Pour chaque fire, on fais un update et on ajoute les positions
-                List<Position> Positions = fire.update(FirePositions, neighbors, step);
-                modifiedPositions.addAll(Positions);
-
-                // cette boucle c'est pour éviter les doublons
-                for (Position pos : Positions) {
-                    if (fires.stream().noneMatch(f -> f.getPosition().equals(pos))) {
-                        newFires.add(new Fire(pos));
-                    }
-                }
-            }
-
-            fires.addAll(newFires);
-        }
-        return modifiedPositions;
+    /** Getter nécessaire pour SimulationEngine */
+    public List<Fire> getFires() {
+        return fires;
     }
 
-    public void removeExtinguishedFires(Set<Position> Positions) {
-        fires.removeIf(f -> !Positions.contains(f.getPosition()));
+    @Override
+    public List<Position> update(int step) {
+
+        List<Position> modified = new ArrayList<>();
+
+        // propagation un tour sur deux
+        if (step % 2 != 0) {
+            return modified;
+        }
+
+        // positions actuelles des feux
+        Set<Position> firePositions =
+          fires.stream().map(Fire::getPosition).collect(Collectors.toSet());
+
+        List<Fire> newFires = new ArrayList<>();
+
+        for (Fire fire : fires) {
+
+            // update du feu
+            List<Position> newPosList = fire.update(firePositions, neighbors, step);
+            modified.addAll(newPosList);
+
+            // création des nouveaux feux
+            for (Position pos : newPosList) {
+                if (!firePositions.contains(pos)) {
+                    Fire f = new Fire(pos);
+
+                    // héritage du terrain
+                    if (fire.getTerrainManager() != null) {
+                        f.setTerrainManager(fire.getTerrainManager());
+                    }
+
+                    newFires.add(f);
+                }
+            }
+        }
+
+        fires.addAll(newFires);
+        return modified;
+    }
+
+    public void removeExtinguishedFires(Set<Position> firePositions) {
+        fires.removeIf(f -> !firePositions.contains(f.getPosition()));
     }
 }

@@ -9,11 +9,15 @@ public class FireFighter implements Actor {
 
     private TargetStrategy targetStrategy;
     private Position position;
+    private TerrainManager terrainManager;
 
-    // le constructeur
     public FireFighter(TargetStrategy targetStrategy, Position position) {
         this.targetStrategy = targetStrategy;
         this.position = position;
+    }
+
+    public void setTerrainManager(TerrainManager terrainManager) {
+        this.terrainManager = terrainManager;
     }
 
     @Override
@@ -31,29 +35,52 @@ public class FireFighter implements Actor {
     }
 
     @Override
-    public List<Position> update(Set<Position> firePositions, Map<Position, List<Position>> neighbors, int step) {
-        List<Position> modifiedPosition = new ArrayList<>();
+    public List<Position> update(Set<Position> firePositions,
+      Map<Position, List<Position>> neighbors,
+      int step) {
 
-        Position pos = targetStrategy.neighborClosestToFire(position, firePositions, neighbors);
+        List<Position> modified = new ArrayList<>();
 
-        modifiedPosition.add(position);
-        modifiedPosition.add(pos);
+        // --- 1. Détermination de la cible ---
+        Position newPos = targetStrategy.neighborClosestToFire(position, firePositions, neighbors);
 
-        // extinction de feu sur la nouvelle position
-        firePositions.remove(pos);
-
-        // et aussi l'extinction des feux voisins a la nouvelle position
-        List<Position> neighborFirePositions =  neighbors.get(pos).stream()
-                .filter(firePositions::contains).toList();
-        for(Position firePos : neighborFirePositions) {
-            firePositions.remove(firePos);
+        // Si aucune cible n'est trouvée, le pompier ne bouge pas
+        if (newPos == null) {
+            modified.add(position);
+            return modified;
         }
 
-        modifiedPosition.addAll(neighborFirePositions);
+        // --- 2. Terrain : pas de montagne ---
+        if (terrainManager != null) {
+            TerrainType type = terrainManager.getTerrainAt(newPos);
+            if (type == TerrainType.MOUNTAIN) {
+                newPos = position; // on reste en place
+            }
+        }
 
-        // mise a jour de la position de FireFighter
-        this.position = pos;
-        return modifiedPosition;
+        // --- 3. Mise à jour du visuel ---
+        if (!newPos.equals(position)) {
+            modified.add(position);   // ancienne case
+            modified.add(newPos);     // nouvelle case
+        } else {
+            modified.add(position); // pompier immobile
+        }
+
+        // --- 4. Extinction du feu sur la position du pompier ---
+        if (firePositions.remove(newPos)) {
+            modified.add(newPos);
+        }
+
+        // --- 5. Extinction autour du pompier ---
+        for (Position p : neighbors.getOrDefault(newPos, Collections.emptyList())) {
+            if (firePositions.remove(p)) {
+                modified.add(p);
+            }
+        }
+
+        // --- 6. Mise à jour position pompier ---
+        this.position = newPos;
+
+        return modified;
     }
-
 }

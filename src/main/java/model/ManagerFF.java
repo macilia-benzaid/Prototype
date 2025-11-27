@@ -1,7 +1,6 @@
 package model;
 
 import util.Position;
-
 import java.util.List;
 import java.util.Set;
 

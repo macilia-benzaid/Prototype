@@ -2,7 +2,6 @@ package model;
 
 import util.Position;
 import util.TargetStrategy;
-
 import java.util.*;
 
 public class MotorizedFireFighter extends FireFighter {
@@ -11,10 +10,6 @@ public class MotorizedFireFighter extends FireFighter {
     super(targetStrategy, position);
   }
 
-  /**
-   * A motorized firefighter moves like a normal firefighter,
-   * but performs TWO moves (and extinguishes twice) per turn.
-   */
   @Override
   public List<Position> update(Set<Position> firePositions,
     Map<Position, List<Position>> neighbors,
@@ -22,15 +17,11 @@ public class MotorizedFireFighter extends FireFighter {
 
     List<Position> modified = new ArrayList<>();
 
-    // First move & extinguish (normal behavior)
-    modified.addAll(
-      super.update(firePositions, neighbors, step)
-    );
+    // 1er déplacement
+    modified.addAll(super.update(firePositions, neighbors, step));
 
-    // Second move & extinguish (again normal behavior)
-    modified.addAll(
-      super.update(firePositions, neighbors, step)
-    );
+    // 2ème déplacement
+    modified.addAll(super.update(firePositions, neighbors, step));
 
     return modified;
   }

@@ -1,16 +1,25 @@
 package model;
 
 import util.Position;
-
 import java.util.*;
 
 public class Fire implements Actor {
 
     private Position position;
+    private TerrainManager terrainManager;
 
-    // Le constructeur
     public Fire(Position position) {
         this.position = position;
+    }
+
+    /** Getter nécessaire pour FireManager */
+    public TerrainManager getTerrainManager() {
+        return terrainManager;
+    }
+
+    /** Setter DI */
+    public void setTerrainManager(TerrainManager terrainManager) {
+        this.terrainManager = terrainManager;
     }
 
     @Override
@@ -24,21 +33,39 @@ public class Fire implements Actor {
     }
 
     @Override
-    public List<Position> update(Set<Position> firePositions, Map<Position, List<Position>> neighbors, int step) {
-        List<Position> modifiedPositions = new ArrayList<>();
-        if (step % 2 == 0) {
-            List<Position> list = neighbors.get(position);
-            // le cas la liste des voisins est vide
-            if (list == null) {
-                list = Collections.emptyList();
+    public List<Position> update(Set<Position> firePositions,
+      Map<Position, List<Position>> neighbors,
+      int step) {
+
+        List<Position> modified = new ArrayList<>();
+
+        // Le feu ne se propage que les tours pairs
+        if (step % 2 != 0) return modified;
+
+        // Voisins de la case actuelle
+        List<Position> adjacent = neighbors.getOrDefault(position, Collections.emptyList());
+
+        for (Position p : adjacent) {
+
+            // --- RÈGLES TERRAIN ---
+            if (terrainManager != null) {
+                TerrainType type = terrainManager.getTerrainAt(p);
+
+                // Montagne ou route → jamais
+                if (type == TerrainType.MOUNTAIN || type == TerrainType.ROAD)
+                    continue;
+
+                // Rocaille → feu lent (1/4 tours)
+                if (type == TerrainType.ROCK && step % 4 != 0)
+                    continue;
             }
-            List<Position> newFirePositions = list;
-            for (Position position1 : newFirePositions) {
-                if (firePositions.add(position1)) {
-                    modifiedPositions.add(position1);
-                }
+
+            // --- PROPAGATION ---
+            if (firePositions.add(p)) {
+                modified.add(p);
             }
         }
-        return modifiedPositions;
+
+        return modified;
     }
 }
