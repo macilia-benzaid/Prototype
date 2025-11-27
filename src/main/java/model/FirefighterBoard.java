@@ -18,12 +18,24 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private List<Fire> fires;
   private List<FireFighter> firefighters;
 
+  // ADDED : list of motorized firefighters
+  private List<MotorizedFireFighter> motorizedFirefighters;
+
+  // ADDED : list of clouds
+  private List<Cloud> clouds;
+
   private final TargetStrategy targetStrategy = new TargetStrategy();
 
   private FireManager fireManager;
   private FireFighterManager firefighterManager;
     private int step = 0;
   private final Random randomGenerator = new Random();
+
+  // ADDED : initial number of clouds
+  private final int initialCloudCount = 3;
+
+  // ADDED : initial number of motorized firefighters
+  private final int initialMotorizedCount = 2;
 
   public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
     this.columnCount = columnCount;
@@ -49,14 +61,25 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   public void initializeElements() {
     firefighters = new ArrayList<>();
     fires = new ArrayList<>();
+    // ADDED
+    motorizedFirefighters = new ArrayList<>();
 
+    // ADDED
+    clouds = new ArrayList<>();
     for (int index = 0; index < initialFireCount; index++)
       fires.add(new Fire(randomPosition()));
     for (int index = 0; index < initialFirefighterCount; index++)
       firefighters.add(new FireFighter(targetStrategy, randomPosition()));
+    // ADDED : create motorized firefighters
+    for (int i = 0; i < initialMotorizedCount; i++)
+      motorizedFirefighters.add(new MotorizedFireFighter(targetStrategy, randomPosition()));
 
-      fireManager = new FireManager(fires, neighbors);
-      firefighterManager = new FireFighterManager(firefighters, neighbors);
+    // ADDED : create clouds
+    for (int i = 0; i < initialCloudCount; i++)
+      clouds.add(new Cloud(randomPosition()));
+
+    fireManager = new FireManager(fires, neighbors);
+    firefighterManager = new FireFighterManager(firefighters, neighbors);
   }
 
   private Position randomPosition() {
@@ -71,8 +94,17 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       if (firefighter.getPosition().equals(position))
         result.add(ModelElement.FIREFIGHTER);
 
+    // ADDED : motorized firefighters (same icon)
+    for (MotorizedFireFighter mff : motorizedFirefighters)
+      if (mff.getPosition().equals(position))
+        result.add(ModelElement.FIREFIGHTER);
+
     if(fires.stream().anyMatch(f -> f.getPosition().equals(position))) {
         result.add(ModelElement.FIRE);
+    }
+    // ADDED : clouds
+    if (clouds.stream().anyMatch(c -> c.getPosition().equals(position))) {
+      result.add(ModelElement.CLOUD);
     }
     return result;
   }
@@ -101,6 +133,13 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
       // firefighter update
       modified.addAll(firefighterManager.update(step,  firePositions));
+      // ADDED : motorized firefighters act
+      for (MotorizedFireFighter mff : motorizedFirefighters)
+        modified.addAll(mff.update(firePositions, neighbors, step));
+
+      // ADDED : clouds act
+      for (Cloud cloud : clouds)
+        modified.addAll(cloud.update(firePositions, neighbors, step));
 
       // retirer les feux eteints
       fireManager.removeExtinguishedFires(firePositions);
@@ -122,12 +161,18 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       // supprmier les fireghters et fires a cette position
       fires.removeIf(f -> f.getPosition().equals(position));
       firefighters.removeIf(ff -> ff.getPosition().equals(position));
+      // ADDED
+      motorizedFirefighters.removeIf(mff -> mff.getPosition().equals(position));
+
+      // ADDED
+      clouds.removeIf(c -> c.getPosition().equals(position));
 
       for (ModelElement element : state) {
         switch (element) {
             case FIRE -> fires.add(new Fire(position));
             case FIREFIGHTER -> firefighters.add(new FireFighter(targetStrategy, position));
-      }
+            case CLOUD -> clouds.add(new Cloud(position));   // ADDED
+        }
     }
   }
 }
