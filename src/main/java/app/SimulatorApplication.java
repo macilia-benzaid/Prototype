@@ -21,6 +21,9 @@ public class SimulatorApplication extends javafx.application.Application {
   public static final int INITIAL_FIREFIGHTER_COUNT = 6;
   public static final int INITIAL_CLOUD_COUNT = 3;
   public static final int INITIAL_MOTORIZED_FIREFIGHTER_COUNT = 2;
+  public static final int INITIAL_MONTAIN_COUNT = 2;
+  public static final int INITIAL_ROAD_COUNT = 2;
+    public static final int INITIAL_ROCK_COUNT = 2;
 
   private Stage primaryStage;
   private Parent view;
@@ -46,7 +49,7 @@ public class SimulatorApplication extends javafx.application.Application {
     view = loader.load();
     Controller controller = loader.getController();
     controller.initialize(BOX_WIDTH, BOX_HEIGHT, COLUMN_COUNT, ROW_COUNT,
-            INITIAL_FIRE_COUNT, INITIAL_FIREFIGHTER_COUNT, INITIAL_CLOUD_COUNT, INITIAL_MOTORIZED_FIREFIGHTER_COUNT);
+            INITIAL_FIRE_COUNT, INITIAL_FIREFIGHTER_COUNT);
   }
 
   private void showScene() {

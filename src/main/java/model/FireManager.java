@@ -43,9 +43,7 @@ public class FireManager implements Manager {
 
             // création des nouveaux feux
             for (Position pos : newPosList) {
-                if (!firePositions.contains(pos)) {
                     Fire f = new Fire(pos);
-
                     // héritage du terrain
                     if (fire.getTerrainManager() != null) {
                         f.setTerrainManager(fire.getTerrainManager());
@@ -54,7 +52,6 @@ public class FireManager implements Manager {
                     newFires.add(f);
                 }
             }
-        }
 
         fires.addAll(newFires);
         return modified;
