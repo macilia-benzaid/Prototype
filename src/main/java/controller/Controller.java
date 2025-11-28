@@ -12,9 +12,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.util.Duration;
 import javafx.util.Pair;
-import model.Board;
-import model.ModelElement;
-import model.FirefighterBoard;
+import model.*;
 import util.Position;
 import view.Grid;
 import view.ViewElement;
@@ -63,7 +61,7 @@ public class Controller {
     List<Pair<Position, ViewElement>> updatedSquares = new ArrayList<>();
     for(Position updatedPosition : updatedPositions){
       List<ModelElement> squareState = board.getState(updatedPosition);
-      ViewElement viewElement = getViewElement(squareState);
+        ViewElement viewElement = getViewElement(squareState, updatedPosition);
       updatedSquares.add(new Pair<>(updatedPosition, viewElement));
     }
     grid.repaint(updatedSquares);
@@ -74,14 +72,17 @@ public class Controller {
     int columnCount = board.columnCount();
     int rowCount = board.rowCount();
     ViewElement[][] viewElements = new ViewElement[rowCount][columnCount];
-    for(int column = 0; column < columnCount; column++)
-      for(int row = 0; row < rowCount; row++)
-        viewElements[row][column] = getViewElement(board.getState(new Position(row, column)));
-    grid.repaint(viewElements);
+    for(int column = 0; column < columnCount; column++) {
+      for(int row = 0; row < rowCount; row++) {
+          Position pos = new Position(row, column);
+          var state = board.getState(pos);
+          viewElements[row][column] = getViewElement(board.getState(pos), pos);
+      }}
+      grid.repaint(viewElements);
     updateGenerationLabel(board.stepNumber());
   }
 
-  private ViewElement getViewElement(List<ModelElement> squareState) {
+  private ViewElement getViewElement(List<ModelElement> squareState , Position pos) {
     if(squareState.contains(ModelElement.FIREFIGHTER)){
       return ViewElement.FIREFIGHTER;
     }
@@ -91,10 +92,18 @@ public class Controller {
     if(squareState.contains(ModelElement.CLOUD)) {
         return ViewElement.CLOUD;
     }
-    if(squareState.contains(ModelElement.MOTORIZED_FIREFIGHTER)) {
+    if(squareState.contains(ModelElement.MOTORIZEDFIREFIGHTER)) {
         return ViewElement.MOTORIZEDFIREFIGHTER;
     }
-    return ViewElement.EMPTY;
+
+      TerrainType terrain = ((FirefighterBoard) board).getTerrain(pos);
+
+      return switch (terrain) {
+          case MOUNTAIN -> ViewElement.MOUNTAIN;
+          case ROAD -> ViewElement.ROAD;
+          case ROCK -> ViewElement.ROCK;
+          case NORMAL -> ViewElement.NORMAL;
+      };
   }
 
   private void initializeTimeline() {

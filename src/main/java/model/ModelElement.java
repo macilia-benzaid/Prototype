@@ -3,6 +3,5 @@ package model;
 public enum ModelElement {
   FIREFIGHTER,
   FIRE,
-  CLOUD,
-  MOTORIZED_FIREFIGHTER
+  CLOUD, MOTORIZEDFIREFIGHTER,
 }

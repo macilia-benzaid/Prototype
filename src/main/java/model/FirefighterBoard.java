@@ -2,6 +2,8 @@ package model;
 
 import util.Position;
 import util.TargetStrategy;
+import view.ViewElement;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -14,6 +16,8 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
   private final Map<Position, List<Position>> neighbors = new HashMap<>();
   private final Position[][] positions;
+
+  private TerrainType[][] terrain;
 
   private List<Fire> fires;
   private List<FireFighter> firefighters;
@@ -46,7 +50,10 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     initPositions();
     initNeighbors();
 
-    // factory temporaire (terrain ajouté plus tard)
+    // création du terrain manager
+    terrainManager = new TerrainManager(rowCount, columnCount, positions);
+
+      // factory temporaire (terrain ajouté plus tard)
     this.elementFactory = new ElementFactory(targetStrategy, null);
 
     initializeElements();
@@ -122,7 +129,12 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     );
   }
 
-  // -----------------------------------------------------
+    // Dans FirefighterBoard
+    public TerrainType getTerrain(Position p) {
+        return terrainManager.getTerrainAt(p);
+    }
+
+    // -----------------------------------------------------
   // GETTERS
   // -----------------------------------------------------
 
@@ -137,7 +149,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       if (ff.getPosition().equals(p)) result.add(ModelElement.FIREFIGHTER);
 
     for (MotorizedFireFighter mf : motorizedFirefighters)
-      if (mf.getPosition().equals(p)) result.add(ModelElement.MOTORIZED_FIREFIGHTER);
+      if (mf.getPosition().equals(p)) result.add(ModelElement.MOTORIZEDFIREFIGHTER);
 
     for (Cloud c : clouds)
       if (c.getPosition().equals(p)) result.add(ModelElement.CLOUD);
@@ -185,7 +197,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       switch (e) {
         case FIRE -> fires.add(elementFactory.createFire(pos));
         case FIREFIGHTER -> firefighters.add(elementFactory.createFireFighter(pos));
-        case MOTORIZED_FIREFIGHTER -> motorizedFirefighters.add(elementFactory.createMotorizedFireFighter(pos));
+        case MOTORIZEDFIREFIGHTER -> motorizedFirefighters.add(elementFactory.createMotorizedFireFighter(pos));
         case CLOUD -> clouds.add(elementFactory.createCloud(pos));
       }
     }
