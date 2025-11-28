@@ -46,7 +46,7 @@ public class FireManager implements Manager {
             // création des nouveaux feux
             for (Position pos : newPosList) {
                 // vérifier les contraintes pas juste dans Fire
-                if (terrainManager != null && !terrainManager.isFireAllowed(pos)) {
+                if (terrainManager != null && !terrainManager.isFireAllowed(pos) && !terrainManager.isRockCell(pos)) {
                     continue;
                 }
 

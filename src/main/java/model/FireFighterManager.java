@@ -7,6 +7,7 @@ public class FireFighterManager implements ManagerFF {
 
     private final List<FireFighter> firefighters;
     private final Map<Position, List<Position>> neighbors;
+    private TerrainManager terrainManager;
 
     public FireFighterManager(List<FireFighter> firefighters,
       Map<Position, List<Position>> neighbors) {
@@ -25,4 +26,9 @@ public class FireFighterManager implements ManagerFF {
 
         return modified;
     }
+
+    public void setTerrainManager(TerrainManager terrainManager) {
+        this.terrainManager = terrainManager;
+    }
+    
 }

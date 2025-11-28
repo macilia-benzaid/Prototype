@@ -30,4 +30,8 @@ public class MotorizedFireFighter extends FireFighter {
   public ModelElement getType() {
     return ModelElement.MOTORIZEDFIREFIGHTER;
   }
+
+   public void setTerrainManager(TerrainManager terrainManager) {
+        this.setTerrainManager(terrainManager);
+    }
 }
