@@ -20,7 +20,7 @@ public class TerrainManager {
     this.rows = rows;
     this.cols = cols;
     this.positions = positions;
-    generateRandomTerrain(mountainCount, roadCount, roadCount);
+    generateRandomTerrain(mountainCount, roadCount, rockCount);
   }
 
   /** Génère un terrain aléatoire */

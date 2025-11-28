@@ -126,6 +126,13 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     fireManager = new FireManager(fires, neighbors);
     firefighterManager = new FireFighterManager(firefighters, neighbors);
 
+    // on doit relié fireManager a terrainManager pour que les contraintes marchent
+    fireManager.setTerrainManager(terrainManager);
+
+    // et aussi dans chaque feu
+      for (Fire f : fires)
+          f.setTerrainManager(terrainManager);
+
     simulationEngine = new SimulationEngine(
       fireManager,
       firefighterManager,

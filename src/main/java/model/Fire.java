@@ -36,7 +36,6 @@ public class Fire implements Actor {
     public List<Position> update(Set<Position> firePositions,
       Map<Position, List<Position>> neighbors,
       int step) {
-
         List<Position> modified = new ArrayList<>();
 
         // Le feu ne se propage que les tours pairs
@@ -68,4 +67,5 @@ public class Fire implements Actor {
 
         return modified;
     }
+
 }
