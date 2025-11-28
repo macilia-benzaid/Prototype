@@ -9,6 +9,10 @@ public class TerrainManager {
   private final int cols;
   private final Position[][] positions;
   private final Map<Position, TerrainType> terrainMap = new HashMap<>();
+  // je vais controller le nombre de montagnes, rocailles et routes
+  int mountainCount = 2;
+  int roadCount = 2;
+  int rockCount = 2;
 
   private final Random rand = new Random();
 
@@ -16,30 +20,27 @@ public class TerrainManager {
     this.rows = rows;
     this.cols = cols;
     this.positions = positions;
-    generateRandomTerrain();
+    generateRandomTerrain(mountainCount, roadCount, roadCount);
   }
 
   /** Génère un terrain aléatoire */
-  private void generateRandomTerrain() {
+  private void generateRandomTerrain(int mountainCount, int roadCount, int rockCount) {
+      List<Position> allPositions = new ArrayList<>();
+      for (int r = 0; r < rows; r++)
+          for (int c = 0; c < cols; c++)
+              allPositions.add(positions[r][c]);
+      Collections.shuffle(allPositions);
 
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-
-        Position pos = positions[r][c];
-        int roll = rand.nextInt(100);
-
-        TerrainType type =
-          (roll < 10) ? TerrainType.MOUNTAIN :
-          (roll < 20) ? TerrainType.ROAD :
-          (roll < 30) ? TerrainType.ROCK :
-          TerrainType.NORMAL;
-
-        terrainMap.put(pos, type);
-      }
-    }
+      for (int i = 0; i < mountainCount; i++)
+          terrainMap.put(allPositions.get(i), TerrainType.MOUNTAIN);
+      for (int i = 0; i < roadCount; i++)
+          terrainMap.put(allPositions.get(mountainCount + i), TerrainType.ROAD);
+      for (int i = 0; i < rockCount; i++)
+          terrainMap.put(allPositions.get(mountainCount + roadCount + i), TerrainType.ROCK);
   }
 
-  /** Retourne le type de terrain à la position donnée */
+
+    /** Retourne le type de terrain à la position donnée */
   public TerrainType getTerrainAt(Position pos) {
     return terrainMap.getOrDefault(pos, TerrainType.NORMAL);
   }

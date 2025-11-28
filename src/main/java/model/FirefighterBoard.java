@@ -38,15 +38,21 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
   private final int initialCloudCount = 3;
   private final int initialMotorizedCount = 2;
+  private final int initialMountainCount;
+  private final int initialRoadCount;
+  private final int initialRockCount;
 
-  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount) {
+  public FirefighterBoard(int columnCount, int rowCount, int initialFireCount, int initialFirefighterCount, int initialMountainCount, int initialRoadCount, int initialRockCount) {
 
     this.columnCount = columnCount;
     this.rowCount = rowCount;
     this.initialFireCount = initialFireCount;
     this.initialFirefighterCount = initialFirefighterCount;
+    this.initialMountainCount = initialMountainCount;
+    this.initialRoadCount = initialRoadCount;
+    this.initialRockCount = initialRockCount;
 
-    positions = new Position[rowCount][columnCount];
+      positions = new Position[rowCount][columnCount];
     initPositions();
     initNeighbors();
 
@@ -129,7 +135,6 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     );
   }
 
-    // Dans FirefighterBoard
     public TerrainType getTerrain(Position p) {
         return terrainManager.getTerrainAt(p);
     }
