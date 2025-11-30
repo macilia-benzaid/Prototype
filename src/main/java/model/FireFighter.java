@@ -50,10 +50,9 @@ public class FireFighter implements Actor {
             return modified;
         }
 
-        // --- 2. Terrain : pas de montagne ---
+        // --- 2. Terrain : pas de le firefighter ne peut pas franchissent les montagnes ---
         if (terrainManager != null) {
-            TerrainType type = terrainManager.getTerrainAt(newPos);
-            if (type == TerrainType.MOUNTAIN) {
+            if ( !terrainManager.isFirefighterAllowed(newPos)) {
                 newPos = position; // on reste en place
             }
         }
