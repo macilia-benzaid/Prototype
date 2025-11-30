@@ -35,7 +35,8 @@ Chaque tour de simulation met à jour la propagation du feu, déplacement des po
 **_Structure du projet :_**  (a modifier)  
 .
 ```
-├── app  
+├.
+├── app
 │   ├── SimulatorApplication.java
 │   └── SimulatorMain.java
 ├── controller
@@ -45,6 +46,7 @@ Chaque tour de simulation met à jour la propagation du feu, déplacement des po
 │   ├── Actor.java
 │   ├── Board.java
 │   ├── Cloud.java
+│   ├── ElementFactory.java
 │   ├── FirefighterBoard.java
 │   ├── FireFighter.java
 │   ├── FireFighterManager.java
@@ -53,16 +55,19 @@ Chaque tour de simulation met à jour la propagation du feu, déplacement des po
 │   ├── ManagerFF.java
 │   ├── Manager.java
 │   ├── ModelElement.java
-│   └── MotorizedFireFighter.java
+│   ├── MotorizedFireFighter.java
+│   ├── SimulationEngine.java
+│   ├── TerrainManager.java
+│   └── TerrainType.java
 ├── module-info.java
 ├── util
 │   ├── Position.class
 │   ├── Position.java
 │   └── TargetStrategy.java
 └── view
-├── FirefighterGrid.java
-├── Grid.java
-└── ViewElement.java
+    ├── FirefighterGrid.java
+    ├── Grid.java
+    └── ViewElement.java
 ```
 
 **_UML du projet :_** (a faire)  
