@@ -14,7 +14,11 @@ public class MenuController {
   @FXML
   private Button virusBtn;
 
-  public void setApplication(SimulatorApplication app) {
+  @FXML
+  private Button PFCBtn;
+
+
+    public void setApplication(SimulatorApplication app) {
     this.app = app;
   }
 
@@ -36,5 +40,13 @@ public class MenuController {
         ex.printStackTrace();
       }
     });
+
+    PFCBtn.setOnAction(e -> {
+          try {
+              app.loadPFCGame();
+          } catch (Exception ex) {
+              ex.printStackTrace();
+          }
+      });
   }
 }

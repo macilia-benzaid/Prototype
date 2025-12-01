@@ -16,6 +16,7 @@ public class SimulatorApplication extends javafx.application.Application {
   private static final String MENU_RESOURCE_PATH = "/view/menu.fxml";
   private static final String VIEW_RESOURCE_PATH = "/view/view.fxml";
   private static final String VIRUS_VIEW_PATH = "/view/virus_view.fxml";
+  private static final String PFC_VIEW_PATH = "/view/PFC_view.fxml";
 
   private static final String APP_NAME = "Simulation Menu";
 
@@ -104,6 +105,21 @@ public class SimulatorApplication extends javafx.application.Application {
 
     showScene();
   }
+
+    /**
+     * PFC Simulation
+     */
+    public void loadPFCGame() throws IOException {
+        FXMLLoader loader = new FXMLLoader();
+        URL location = SimulatorApplication.class.getResource("/view/pfc_view.fxml");
+        loader.setLocation(location);
+        view = loader.load();
+
+        controller.PFCController PFCController = loader.getController();
+        PFCController.setApplication(this);
+
+        showScene();
+    }
 
 
   public void loadMenuView() throws IOException {

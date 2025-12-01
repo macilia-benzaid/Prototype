@@ -14,5 +14,6 @@
 
     <Button fx:id="firefighterBtn" text="Firefighter Simulation" />
     <Button fx:id="virusBtn" text="Virus Simulation" />
+    <Button fx:id="PFCBtn" text="PFC Simulation" />
 
 </VBox>
