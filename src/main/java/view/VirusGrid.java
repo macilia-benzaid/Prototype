@@ -48,6 +48,7 @@ public class VirusGrid extends Canvas implements Grid<VirusElement> {
       case INFECTED -> Color.PURPLE;
       case DOCTOR -> Color.BLUE;
       case DEAD -> Color.GRAY;
+
     };
 
     getGraphicsContext2D().setFill(color);

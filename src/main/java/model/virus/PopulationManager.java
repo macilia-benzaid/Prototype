@@ -58,14 +58,22 @@ public class PopulationManager {
             nc = c;
           }
 
-          // Déplacement seulement si la case est vide
+          // Si la case d'arrivée est vide → déplacement
           if (newGrid[nr][nc] == VirusElement.EMPTY) {
             newGrid[nr][nc] = elem;
             newInf[nr][nc] = board.getInfectionDuration(r, c);
-          } else {
-            // Sinon, il reste à sa position d'origine
-            newGrid[r][c] = elem;
-            newInf[r][c] = board.getInfectionDuration(r, c);
+          }
+          else {
+            // Sinon, rester sur place (si libre)
+            if (newGrid[r][c] == VirusElement.EMPTY) {
+              newGrid[r][c] = elem;
+              newInf[r][c] = board.getInfectionDuration(r, c);
+            }
+            else {
+              // Dernière solution : éviter toute disparition
+              newGrid[r][c] = elem;
+              newInf[r][c] = board.getInfectionDuration(r, c);
+            }
           }
         }
       }

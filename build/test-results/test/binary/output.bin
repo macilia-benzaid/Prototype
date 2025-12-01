@@ -1,0 +1,309 @@
+=== INITIAL STATE ===
+Persons = 276
+Infected = 3
+Doctors = 2
+
+Dead = 0
+Empty = 119
+%>>> Total living (P + I + Dr) = 281
+>>> Total cells = 400
+
+--- Step 1 ---
+Persons = 242
+Infected = 5
+Doctors = 2
+
+Dead = 0
+Empty = 151
+%>>> Total living (P + I + Dr) = 249
+>>> Total cells = 400
+
+--- Step 2 ---
+Persons = 217
+Infected = 9
+Doctors = 2
+
+Dead = 0
+Empty = 172
+%>>> Total living (P + I + Dr) = 228
+>>> Total cells = 400
+
+--- Step 3 ---
+Persons = 195
+Infected = 16
+Doctors = 2
+
+Dead = 0
+Empty = 187
+%>>> Total living (P + I + Dr) = 213
+>>> Total cells = 400
+
+--- Step 4 ---
+Persons = 180
+Infected = 18
+Doctors = 2
+
+Dead = 0
+Empty = 200
+%>>> Total living (P + I + Dr) = 200
+>>> Total cells = 400
+
+--- Step 5 ---
+Persons = 169
+Infected = 21
+Doctors = 1
+
+Dead = 0
+Empty = 209
+%>>> Total living (P + I + Dr) = 191
+>>> Total cells = 400
+
+--- Step 6 ---
+Persons = 156
+Infected = 24
+Doctors = 1
+
+Dead = 0
+Empty = 219
+%>>> Total living (P + I + Dr) = 181
+>>> Total cells = 400
+
+--- Step 7 ---
+Persons = 147
+Infected = 27
+Doctors = 2
+
+Dead = 0
+Empty = 224
+%>>> Total living (P + I + Dr) = 176
+>>> Total cells = 400
+
+--- Step 8 ---
+Persons = 136
+Infected = 25
+Doctors = 2
+
+Dead = 4
+Empty = 233
+%>>> Total living (P + I + Dr) = 163
+>>> Total cells = 400
+
+--- Step 9 ---
+Persons = 129
+Infected = 28
+Doctors = 2
+
+Dead = 2
+Empty = 239
+%>>> Total living (P + I + Dr) = 159
+>>> Total cells = 400
+
+--- Step 10 ---
+Persons = 124
+Infected = 24
+Doctors = 1
+
+Dead = 6
+Empty = 245
+%>>> Total living (P + I + Dr) = 149
+>>> Total cells = 400
+
+--- Step 11 ---
+Persons = 114
+Infected = 27
+Doctors = 1
+
+Dead = 3
+Empty = 255
+%>>> Total living (P + I + Dr) = 142
+>>> Total cells = 400
+
+--- Step 12 ---
+Persons = 109
+Infected = 24
+Doctors = 1
+
+Dead = 3
+Empty = 263
+%>>> Total living (P + I + Dr) = 134
+>>> Total cells = 400
+
+--- Step 13 ---
+Persons = 106
+Infected = 24
+Doctors = 1
+
+Dead = 2
+Empty = 267
+%>>> Total living (P + I + Dr) = 131
+>>> Total cells = 400
+
+--- Step 14 ---
+Persons = 102
+Infected = 21
+Doctors = 1
+
+Dead = 3
+Empty = 273
+%>>> Total living (P + I + Dr) = 124
+>>> Total cells = 400
+
+--- Step 15 ---
+Persons = 98
+Infected = 20
+Doctors = 1
+
+Dead = 3
+Empty = 278
+%>>> Total living (P + I + Dr) = 119
+>>> Total cells = 400
+
+--- Step 16 ---
+Persons = 97
+Infected = 16
+Doctors = 1
+
+Dead = 4
+Empty = 282
+%>>> Total living (P + I + Dr) = 114
+>>> Total cells = 400
+
+--- Step 17 ---
+Persons = 94
+Infected = 14
+Doctors = 1
+
+Dead = 2
+Empty = 289
+%>>> Total living (P + I + Dr) = 109
+>>> Total cells = 400
+
+--- Step 18 ---
+Persons = 93
+Infected = 12
+Doctors = 1
+
+Dead = 2
+Empty = 292
+%>>> Total living (P + I + Dr) = 106
+>>> Total cells = 400
+
+--- Step 19 ---
+Persons = 90
+Infected = 11
+Doctors = 1
+
+Dead = 2
+Empty = 296
+%>>> Total living (P + I + Dr) = 102
+>>> Total cells = 400
+
+--- Step 20 ---
+Persons = 84
+Infected = 9
+Doctors = 1
+
+Dead = 4
+Empty = 302
+$>>> Total living (P + I + Dr) = 94
+>>> Total cells = 400
+
+--- Step 21 ---
+Persons = 81
+Infected = 9
+Doctors = 1
+
+Dead = 2
+Empty = 307
+$>>> Total living (P + I + Dr) = 91
+>>> Total cells = 400
+
+--- Step 22 ---
+Persons = 75
+Infected = 12
+Doctors = 1
+
+Dead = 0
+Empty = 312
+$>>> Total living (P + I + Dr) = 88
+>>> Total cells = 400
+
+--- Step 23 ---
+Persons = 71
+Infected = 14
+Doctors = 1
+
+Dead = 0
+Empty = 314
+$>>> Total living (P + I + Dr) = 86
+>>> Total cells = 400
+
+--- Step 24 ---
+Persons = 71
+Infected = 12
+Doctors = 1
+
+Dead = 3
+Empty = 313
+$>>> Total living (P + I + Dr) = 84
+>>> Total cells = 400
+
+--- Step 25 ---
+Persons = 68
+Infected = 11
+Doctors = 1
+
+Dead = 0
+Empty = 320
+$>>> Total living (P + I + Dr) = 80
+>>> Total cells = 400
+
+--- Step 26 ---
+Persons = 68
+Infected = 10
+Doctors = 1
+
+Dead = 1
+Empty = 320
+$>>> Total living (P + I + Dr) = 79
+>>> Total cells = 400
+
+--- Step 27 ---
+Persons = 66
+Infected = 8
+Doctors = 1
+
+Dead = 2
+Empty = 323
+$>>> Total living (P + I + Dr) = 75
+>>> Total cells = 400
+
+--- Step 28 ---
+Persons = 61
+Infected = 8
+Doctors = 1
+
+Dead = 2
+Empty = 328
+$>>> Total living (P + I + Dr) = 70
+>>> Total cells = 400
+
+--- Step 29 ---
+Persons = 60
+Infected = 6
+Doctors = 1
+
+Dead = 3
+Empty = 330
+$>>> Total living (P + I + Dr) = 67
+>>> Total cells = 400
+
+--- Step 30 ---
+Persons = 60
+Infected = 5
+Doctors = 1
+
+Dead = 1
+Empty = 333
+$>>> Total living (P + I + Dr) = 66
+>>> Total cells = 400
