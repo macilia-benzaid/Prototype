@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.VirusController">
+
+    <top>
+        <HBox spacing="10" alignment="CENTER" style="-fx-padding: 10;">
+            <Button fx:id="menuBtn" text="Menu" />
+            <Button fx:id="playBtn" text="Play" />
+            <Button fx:id="pauseBtn" text="Pause" />
+            <Button fx:id="nextBtn" text="Next Step" />
+            <Button fx:id="resetBtn" text="Reset" />
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="rootPane" />
+    </center>
+
+</BorderPane>

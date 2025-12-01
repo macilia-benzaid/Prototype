@@ -6,4 +6,5 @@ module firefighter {
     opens controller to javafx.fxml;
   exports app;
   opens app to javafx.fxml;
+  opens view to javafx.fxml;
 }

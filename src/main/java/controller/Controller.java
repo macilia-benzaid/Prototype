@@ -1,5 +1,6 @@
 package controller;
 
+import app.SimulatorApplication;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -25,6 +26,17 @@ import static java.util.Objects.requireNonNull;
 public class Controller {
 
   public static final int PERIOD_IN_MILLISECONDS = 50;
+
+  // Reference to application
+  private SimulatorApplication app;
+
+  public void setApplication(SimulatorApplication app) {
+    this.app = app;
+  }
+
+  @FXML
+  private Button menuButton;
+
   @FXML
   public Button restartButton;
   @FXML
@@ -37,6 +49,7 @@ public class Controller {
   private ToggleButton playToggleButton;
   @FXML
   private Grid<ViewElement> grid;
+
   private Timeline timeline;
   private Board<List<ModelElement>> board;
 
@@ -56,60 +69,59 @@ public class Controller {
     this.board = requireNonNull(firefighterBoard, "firefighter.model is null");
   }
 
-  private void updateBoard(){
+  private void updateBoard() {
     List<Position> updatedPositions = board.updateToNextGeneration();
     List<Pair<Position, ViewElement>> updatedSquares = new ArrayList<>();
-    for(Position updatedPosition : updatedPositions){
+    for (Position updatedPosition : updatedPositions) {
       List<ModelElement> squareState = board.getState(updatedPosition);
-        ViewElement viewElement = getViewElement(squareState, updatedPosition);
+      ViewElement viewElement = getViewElement(squareState, updatedPosition);
       updatedSquares.add(new Pair<>(updatedPosition, viewElement));
     }
     grid.repaint(updatedSquares);
     updateGenerationLabel(board.stepNumber());
   }
 
-  private void repaintGrid(){
+  private void repaintGrid() {
     int columnCount = board.columnCount();
     int rowCount = board.rowCount();
     ViewElement[][] viewElements = new ViewElement[rowCount][columnCount];
-    for(int column = 0; column < columnCount; column++) {
-      for(int row = 0; row < rowCount; row++) {
-          Position pos = new Position(row, column);
-          var state = board.getState(pos);
-          viewElements[row][column] = getViewElement(board.getState(pos), pos);
-      }}
-      grid.repaint(viewElements);
+    for (int column = 0; column < columnCount; column++) {
+      for (int row = 0; row < rowCount; row++) {
+        Position pos = new Position(row, column);
+        viewElements[row][column] = getViewElement(board.getState(pos), pos);
+      }
+    }
+    grid.repaint(viewElements);
     updateGenerationLabel(board.stepNumber());
   }
 
-  private ViewElement getViewElement(List<ModelElement> squareState , Position pos) {
-    if(squareState.contains(ModelElement.FIREFIGHTER)){
+  private ViewElement getViewElement(List<ModelElement> squareState, Position pos) {
+    if (squareState.contains(ModelElement.FIREFIGHTER)) {
       return ViewElement.FIREFIGHTER;
     }
-    if (squareState.contains(ModelElement.FIRE)){
+    if (squareState.contains(ModelElement.FIRE)) {
       return ViewElement.FIRE;
     }
-    if(squareState.contains(ModelElement.CLOUD)) {
-        return ViewElement.CLOUD;
+    if (squareState.contains(ModelElement.CLOUD)) {
+      return ViewElement.CLOUD;
     }
-    if(squareState.contains(ModelElement.MOTORIZEDFIREFIGHTER)) {
-        return ViewElement.MOTORIZEDFIREFIGHTER;
+    if (squareState.contains(ModelElement.MOTORIZEDFIREFIGHTER)) {
+      return ViewElement.MOTORIZEDFIREFIGHTER;
     }
 
-      TerrainType terrain = ((FirefighterBoard) board).getTerrain(pos);
+    TerrainType terrain = ((FirefighterBoard) board).getTerrain(pos);
 
-      return switch (terrain) {
-          case MOUNTAIN -> ViewElement.MOUNTAIN;
-          case ROAD -> ViewElement.ROAD;
-          case ROCK -> ViewElement.ROCK;
-          case NORMAL -> ViewElement.NORMAL;
-      };
+    return switch (terrain) {
+      case MOUNTAIN -> ViewElement.MOUNTAIN;
+      case ROAD -> ViewElement.ROAD;
+      case ROCK -> ViewElement.ROCK;
+      case NORMAL -> ViewElement.NORMAL;
+    };
   }
 
   private void initializeTimeline() {
     Duration duration = new Duration(Controller.PERIOD_IN_MILLISECONDS);
-    EventHandler<ActionEvent> eventHandler =
-            event -> updateBoard();
+    EventHandler<ActionEvent> eventHandler = event -> updateBoard();
     KeyFrame keyFrame = new KeyFrame(duration, eventHandler);
     timeline = new Timeline(keyFrame);
     timeline.setCycleCount(Animation.INDEFINITE);
@@ -139,11 +151,15 @@ public class Controller {
   }
 
   public void initialize(int squareWidth, int squareHeight, int columnCount,
-                         int rowCount, int initialFireCount, int initialFirefighterCount,
-                         int initialMotorizedCount, int initialCloudCount,
-                         int initialMountainCount, int initialRoadCount, int initialRockCount) {
+    int rowCount, int initialFireCount, int initialFirefighterCount,
+    int initialMotorizedCount, int initialCloudCount,
+    int initialMountainCount, int initialRoadCount, int initialRockCount) {
+
     grid.setDimensions(columnCount, rowCount, squareWidth, squareHeight);
-      this.setModel(new FirefighterBoard(columnCount, rowCount, initialFireCount, initialFirefighterCount, initialMountainCount, initialRoadCount, initialRockCount));
+    this.setModel(new FirefighterBoard(columnCount, rowCount,
+      initialFireCount, initialFirefighterCount,
+      initialMountainCount, initialRoadCount, initialRockCount));
+
     repaintGrid();
   }
 
@@ -152,7 +168,16 @@ public class Controller {
     updateBoard();
   }
 
-  private void updateGenerationLabel(int value){
+  private void updateGenerationLabel(int value) {
     generationNumberLabel.setText(Integer.toString(value));
+  }
+
+  // Revenir au menu
+  public void menuButtonAction() {
+    try {
+      app.loadMenuView();
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
   }
 }
