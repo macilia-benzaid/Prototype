@@ -36,10 +36,6 @@ public class VirusBoard implements Board<VirusElement> {
     reset();
   }
 
-  // -------------------------------------------------------------
-  // Méthodes de l’interface Board
-  // -------------------------------------------------------------
-
   @Override
   public VirusElement getState(Position pos) {
     return grid[pos.row()][pos.column()];
@@ -90,20 +86,23 @@ public class VirusBoard implements Board<VirusElement> {
       }
     }
 
-    // Un infecté au centre
-    Position mid = new Position(rows / 2, cols / 2);
-    grid[mid.row()][mid.column()] = VirusElement.INFECTED;
-    infectionDuration[mid.row()][mid.column()] = 0;
+    // 3 infectés à des positions aléatoires
+    for (int i = 0; i < 3; i++) {
+      int r = (int) (Math.random() * rows);
+      int c = (int) (Math.random() * cols);
+
+      grid[r][c] = VirusElement.INFECTED;
+      infectionDuration[r][c] = 0;
+    }
   }
 
-  @Override
+    @Override
   public int stepNumber() {
     return step;
   }
 
-  // -------------------------------------------------------------
+
   // Accès aux durées d’infection / mort (utilisé par les managers)
-  // -------------------------------------------------------------
   public int getInfectionDuration(int r, int c) {
     return infectionDuration[r][c];
   }
@@ -120,9 +119,7 @@ public class VirusBoard implements Board<VirusElement> {
     deadDuration[r][c] = val;
   }
 
-  // -------------------------------------------------------------
   // Snapshot pour la grille (état complet + docteurs visibles)
-  // -------------------------------------------------------------
   public VirusElement[][] getSnapshot() {
     VirusElement[][] snap = new VirusElement[rows][cols];
 
@@ -142,9 +139,7 @@ public class VirusBoard implements Board<VirusElement> {
     return snap;
   }
 
-  // -------------------------------------------------------------
   // Utilitaire : vérifie les limites de la grille
-  // -------------------------------------------------------------
   private boolean inBounds(int r, int c) {
     return r >= 0 && r < rows && c >= 0 && c < cols;
   }

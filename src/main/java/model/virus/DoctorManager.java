@@ -9,6 +9,8 @@ public class DoctorManager {
 
   private final VirusBoard board;
   private final List<Doctor> doctors = new ArrayList<>();
+  private int cooldown = 0; // compteur avant respawn
+
 
   public DoctorManager(VirusBoard board) {
     this.board = board;
@@ -23,9 +25,72 @@ public class DoctorManager {
   }
 
   public void update() {
+    infectDoctors();
     moveDoctors();
     cureInfected();
+    respawnDoctors();
   }
+
+  private boolean isDoctorSurrounded(Doctor d) {
+    Position p = d.getPosition();
+    int r = p.row();
+    int c = p.column();
+
+    int infectedCount = 0;
+
+    Position[] neighbors = {
+      new Position(r - 1, c),
+      new Position(r + 1, c),
+      new Position(r, c - 1),
+      new Position(r, c + 1)
+    };
+
+    for (Position pos : neighbors) {
+      if (pos.row() >= 0 && pos.row() < board.rowCount() &&
+        pos.column() >= 0 && pos.column() < board.columnCount()) {
+
+        if (board.getState(pos) == VirusElement.INFECTED) {
+          infectedCount++;
+        }
+      }
+    }
+
+    return infectedCount >= 2; // règle : entouré par 2 infectés → devient infecté
+  }
+
+  private void infectDoctors() {
+    List<Doctor> toRemove = new ArrayList<>();
+
+    for (Doctor d : doctors) {
+      if (isDoctorSurrounded(d)) {
+        Position p = d.getPosition();
+        board.setState(VirusElement.INFECTED, p);
+        board.setInfectionDuration(p.row(), p.column(), 0);
+        toRemove.add(d);
+      }
+    }
+
+    doctors.removeAll(toRemove);
+
+    // Count deaths for respawn delay
+    if (!toRemove.isEmpty())
+      cooldown += 2; // 2 tours avant réapparition
+  }
+  private void respawnDoctors() {
+    if (cooldown > 0) {
+      cooldown--;
+      return;
+    }
+
+    // Max 2 doctors at a time
+    if (doctors.size() < 2) {
+      // respawn à un coin sûr
+      doctors.add(new Doctor(new Position(board.rowCount() / 2, board.columnCount() / 2)));
+    }
+  }
+
+
+
 
   /**
    * Déplace chaque docteur vers l'infecté le plus proche.
