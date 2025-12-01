@@ -3,7 +3,7 @@ package view;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.paint.Color;
 import javafx.util.Pair;
-import model.VirusElement;
+import model.virus.VirusElement;
 import util.Position;
 
 import java.util.List;
@@ -44,7 +44,10 @@ public class VirusGrid extends Canvas implements Grid<VirusElement> {
   private void drawElement(VirusElement elem, Position pos) {
     Color color = switch (elem) {
       case EMPTY -> Color.WHITE;
-      case VIRUS -> Color.PURPLE;
+      case PERSON -> Color.LIGHTGREEN;
+      case INFECTED -> Color.PURPLE;
+      case DOCTOR -> Color.BLUE;
+      case DEAD -> Color.GRAY;
     };
 
     getGraphicsContext2D().setFill(color);
@@ -78,12 +81,8 @@ public class VirusGrid extends Canvas implements Grid<VirusElement> {
   }
 
   @Override
-  public int columnCount() {
-    return cols;
-  }
+  public int columnCount() { return cols; }
 
   @Override
-  public int rowCount() {
-    return rows;
-  }
+  public int rowCount() { return rows; }
 }

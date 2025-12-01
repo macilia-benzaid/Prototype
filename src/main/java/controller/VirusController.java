@@ -7,9 +7,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
-import model.VirusBoard;
-import model.VirusElement;
-import util.Position;
+import model.virus.VirusBoard;
+import model.virus.VirusElement;
 import view.VirusGrid;
 
 public class VirusController {
@@ -43,24 +42,17 @@ public class VirusController {
     this.app = app;
   }
 
-
   @FXML
   public void initialize() {
-
-    // virus board
     board = new VirusBoard(20, 20);
 
-    // Infecter le center
-    int midRow = board.rowCount() / 2;
-    int midCol = board.columnCount() / 2;
-    board.setState(VirusElement.VIRUS, new Position(midRow, midCol));
-
+    //grid
     grid = new VirusGrid();
     grid.setDimensions(board.columnCount(), board.rowCount(), 30, 30);
-
     rootPane.getChildren().add(grid);
-    redraw();
 
+    // initial state
+    redraw();
     timeline = new Timeline(new KeyFrame(Duration.millis(300), e -> nextStep()));
     timeline.setCycleCount(Timeline.INDEFINITE);
 
@@ -69,7 +61,6 @@ public class VirusController {
     nextBtn.setOnAction(e -> nextStep());
     resetBtn.setOnAction(e -> reset());
 
-    // Revenir au MENU
     menuBtn.setOnAction(e -> {
       try {
         app.loadMenuView();
@@ -77,28 +68,27 @@ public class VirusController {
         ex.printStackTrace();
       }
     });
-
   }
 
   private void play() { timeline.play(); }
   private void pause() { timeline.pause(); }
 
+  // One step
   private void nextStep() {
-    board.spreadVirusOneStep();
+    board.updateToNextGeneration();
     redraw();
   }
 
+  // Reset
   private void reset() {
     timeline.pause();
     board.reset();
-    int midRow = board.rowCount() / 2;
-    int midCol = board.columnCount() / 2;
-    board.setState(VirusElement.VIRUS, new Position(midRow, midCol));
     redraw();
   }
 
+  // Refresh
   private void redraw() {
-    VirusElement[][] snapshot = board.getGridSnapshot();
+    VirusElement[][] snapshot = board.getSnapshot();
     grid.repaint(snapshot);
   }
 }

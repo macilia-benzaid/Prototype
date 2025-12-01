@@ -1,4 +1,4 @@
-package model;
+package model.virus;
 
 import util.Position;
 
