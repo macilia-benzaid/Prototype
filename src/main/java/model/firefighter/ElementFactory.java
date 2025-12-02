@@ -39,6 +39,7 @@ public class ElementFactory {
 
   /** Crée un nuage */
   public Cloud createCloud(Position pos) {
-    return new Cloud(pos);
+    Cloud c = new Cloud(pos);
+    return c;
   }
 }

@@ -5,6 +5,7 @@ import util.TargetStrategy;
 import java.util.*;
 
 public class MotorizedFireFighter extends FireFighter {
+
   public MotorizedFireFighter(TargetStrategy targetStrategy, Position position) {
     super(targetStrategy, position);
   }
@@ -30,7 +31,8 @@ public class MotorizedFireFighter extends FireFighter {
     return ModelElement.MOTORIZEDFIREFIGHTER;
   }
 
-   public void setTerrainManager(TerrainManager terrainManager) {
-       super.setTerrainManager(terrainManager);
-   }
+  @Override
+  public void setTerrainManager(TerrainManager terrainManager) {
+    super.setTerrainManager(terrainManager);
+  }
 }

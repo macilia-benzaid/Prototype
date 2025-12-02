@@ -6,19 +6,30 @@ import java.util.stream.Collectors;
 
 public class FireManager implements Manager {
 
-    private final List<Fire> fires;
+    private List<Fire> fires;
     private final Map<Position, List<Position>> neighbors;
     private TerrainManager terrainManager;
 
     public FireManager(List<Fire> fires, Map<Position, List<Position>> neighbors) {
-        this.fires = fires;
+        this.fires = fires != null ? fires : new ArrayList<>();
         this.neighbors = neighbors;
     }
 
     /** Getter nécessaire pour SimulationEngine */
-    // on doit appeler a isFireAllowed de TerrainManger
+    // on doit appeler à isFireAllowed de TerrainManager
     public List<Fire> getFires() {
         return fires;
+    }
+
+    /** Injection propre de la liste des feux (DIP/SRP) */
+    public void setFires(List<Fire> fires) {
+        this.fires = fires;
+        // injection terrain dans chaque feu existant si nécessaire
+        if (terrainManager != null) {
+            for (Fire f : fires) {
+                f.setTerrainManager(terrainManager);
+            }
+        }
     }
 
     @Override
@@ -45,19 +56,24 @@ public class FireManager implements Manager {
 
             // création des nouveaux feux
             for (Position pos : newPosList) {
-                // vérifier les contraintes pas juste dans Fire
-                if (terrainManager != null && !terrainManager.isFireAllowed(pos) && !terrainManager.isRockCell(pos)) {
+
+                // vérifier les contraintes du terrain
+                if (terrainManager != null &&
+                  !terrainManager.isFireAllowed(pos) &&
+                  !terrainManager.isRockCell(pos)) {
                     continue;
                 }
 
+                // création du nouveau feu
                 Fire f = new Fire(pos);
-                if (fire.getTerrainManager() != null) {
-                    f.setTerrainManager(fire.getTerrainManager());
-                }
+
+                // injection terrain
+                if (terrainManager != null)
+                    f.setTerrainManager(terrainManager);
 
                 newFires.add(f);
-                }
             }
+        }
 
         fires.addAll(newFires);
         return modified;
@@ -69,5 +85,9 @@ public class FireManager implements Manager {
 
     public void setTerrainManager(TerrainManager terrainManager) {
         this.terrainManager = terrainManager;
+        // injection terrain dans tous les feux existants
+        for (Fire f : fires) {
+            f.setTerrainManager(terrainManager);
+        }
     }
 }

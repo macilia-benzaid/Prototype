@@ -13,10 +13,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.util.Duration;
 import javafx.util.Pair;
-import model.firefighter.Board;
-import model.firefighter.FirefighterBoard;
-import model.firefighter.ModelElement;
-import model.firefighter.TerrainType;
+import model.firefighter.*;
 import util.Position;
 import view.Grid;
 import view.ViewElement;
@@ -159,12 +156,21 @@ public class Controller {
     int initialMountainCount, int initialRoadCount, int initialRockCount) {
 
     grid.setDimensions(columnCount, rowCount, squareWidth, squareHeight);
-    this.setModel(new FirefighterBoard(columnCount, rowCount,
-      initialFireCount, initialFirefighterCount,
-      initialMountainCount, initialRoadCount, initialRockCount));
+
+    this.setModel(new FirefighterBoard(
+      columnCount,
+      rowCount,
+      initialFireCount,
+      initialFirefighterCount,
+      initialMountainCount,
+      initialRoadCount,
+      initialRockCount,
+      new BoardInitializer()      // ← ✔ SOLID injection
+    ));
 
     repaintGrid();
   }
+
 
   public void oneStepButtonAction() {
     this.pause();

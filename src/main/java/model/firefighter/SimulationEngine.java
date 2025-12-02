@@ -8,8 +8,8 @@ public class SimulationEngine {
 
   private final FireManager fireManager;
   private final FireFighterManager firefighterManager;
-  private final List<MotorizedFireFighter> motorizedFirefighters;
-  private final List<Cloud> clouds;
+  private List<MotorizedFireFighter> motorizedFirefighters;
+  private List<Cloud> clouds;
   private final Map<Position, List<Position>> neighbors;
 
   public SimulationEngine(
@@ -21,9 +21,19 @@ public class SimulationEngine {
   ) {
     this.fireManager = fireManager;
     this.firefighterManager = firefighterManager;
-    this.motorizedFirefighters = motorizedFirefighters;
-    this.clouds = clouds;
+    this.motorizedFirefighters = motorizedFirefighters != null ? motorizedFirefighters : new ArrayList<>();
+    this.clouds = clouds != null ? clouds : new ArrayList<>();
     this.neighbors = neighbors;
+  }
+
+  /** Injection propre de la liste des pompiers motorisés */
+  public void setMotorized(List<MotorizedFireFighter> motorized) {
+    this.motorizedFirefighters = motorized;
+  }
+
+  /** Injection propre de la liste des nuages */
+  public void setClouds(List<Cloud> clouds) {
+    this.clouds = clouds;
   }
 
   /** Exécute un tour complet */
