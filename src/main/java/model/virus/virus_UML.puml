@@ -1,0 +1,182 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+title Virus Simulation - SOLID Architecture UML
+
+' ========================
+'        ENUM
+' ========================
+
+enum VirusElement {
+    EMPTY
+    PERSON
+    INFECTED
+    DOCTOR
+    DEAD
+}
+
+' ========================
+'        VirusBoard
+' ========================
+
+class VirusBoard {
+  - VirusElement[][] grid
+  - int[][] infectionDuration
+  - int[][] deadDuration
+  - int rows
+  - int cols
+  - int step
+  --
+  + updateToNextGeneration()
+  + reset()
+  + getState(Position): VirusElement
+  + setState(VirusElement, Position)
+  + getSnapshot(): VirusElement[][]
+  + getInfectionDuration(r,c)
+  + setInfectionDuration(r,c,val)
+  + getDeadDuration(r,c)
+  + setDeadDuration(r,c,val)
+}
+
+' ========================
+'   POPULATION SUBSYSTEM
+' ========================
+
+interface PopulationMovementStrategy {
+   + computeNextPosition(pos, rows, cols): Position
+}
+
+interface CollisionStrategy {
+   + resolve(existing, incoming): VirusElement
+}
+
+class RandomMovementStrategy
+class PopulationCollisionStrategy
+
+class PopulationManager {
+    - VirusBoard board
+    - PopulationMovementStrategy movement
+    - CollisionStrategy collision
+    + bindBoard(board)
+    + update()
+}
+
+RandomMovementStrategy --> PopulationMovementStrategy
+PopulationCollisionStrategy --> CollisionStrategy
+PopulationManager --> PopulationMovementStrategy
+PopulationManager --> CollisionStrategy
+PopulationManager --> VirusBoard
+
+' ========================
+'   INFECTION SUBSYSTEM
+' ========================
+
+interface InfectionSpreadRule {
+    + spread(board)
+}
+
+interface InfectionProgressionRule {
+    + updateInfections(board)
+}
+
+interface DeadCleanupRule {
+    + cleanDead(board)
+}
+
+class InfectionSpread
+class InfectionProgression
+class DeadCleanup
+
+class InfectionManager {
+    - VirusBoard board
+    - InfectionSpreadRule spread
+    - InfectionProgressionRule progression
+    - DeadCleanupRule cleanup
+    + bindBoard(board)
+    + update()
+}
+
+InfectionSpread --> InfectionSpreadRule
+InfectionProgression --> InfectionProgressionRule
+DeadCleanup --> DeadCleanupRule
+
+InfectionManager --> InfectionSpreadRule
+InfectionManager --> InfectionProgressionRule
+InfectionManager --> DeadCleanupRule
+InfectionManager --> VirusBoard
+
+' ========================
+'     DOCTOR SUBSYSTEM
+' ========================
+
+class Doctor {
+    - Position position
+    + getPosition()
+    + setPosition(p)
+}
+
+interface MovementStrategy {
+    + computeNextPosition(current, target, rows, cols): Position
+}
+
+interface TargetingStrategy {
+    + findTarget(current, board): Position
+}
+
+interface DoctorInfectionRule {
+    + shouldInfect(doctor, board): boolean
+}
+
+interface DoctorHealingRule {
+    + shouldHeal(position, board): boolean
+}
+
+interface DoctorRespawnRule {
+    + canRespawn(cooldown, count): boolean
+    + respawnDelay(): int
+    + respawnPosition(board): Position
+}
+
+class StepStrategy
+class NearestInfected
+class SurroundInfection
+class Healing
+class Respawn
+
+StepStrategy --> MovementStrategy
+NearestInfected --> TargetingStrategy
+SurroundInfection --> DoctorInfectionRule
+Healing --> DoctorHealingRule
+Respawn --> DoctorRespawnRule
+
+class DoctorManager {
+    - VirusBoard board
+    - List<Doctor> doctors
+    - MovementStrategy movement
+    - TargetingStrategy targeting
+    - DoctorInfectionRule infection
+    - DoctorHealingRule healing
+    - DoctorRespawnRule respawn
+    - int cooldown
+    + bindBoard(board)
+    + update()
+    + getDoctors()
+}
+
+DoctorManager --> MovementStrategy
+DoctorManager --> TargetingStrategy
+DoctorManager --> DoctorInfectionRule
+DoctorManager --> DoctorHealingRule
+DoctorManager --> DoctorRespawnRule
+DoctorManager --> Doctor
+DoctorManager --> VirusBoard
+
+' ========================
+'      Board → Managers
+' ========================
+
+VirusBoard --> PopulationManager
+VirusBoard --> InfectionManager
+VirusBoard --> DoctorManager
+
+@enduml

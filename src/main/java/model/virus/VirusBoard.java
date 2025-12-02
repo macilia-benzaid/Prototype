@@ -1,5 +1,9 @@
 package model.virus;
 
+import model.virus.doctor.Doctor;
+import model.virus.doctor.DoctorManager;
+import model.virus.infection.InfectionManager;
+import model.virus.population.PopulationManager;
 import util.Position;
 import model.firefighter.Board;
 
@@ -16,22 +20,32 @@ public class VirusBoard implements Board<VirusElement> {
 
   private int step = 0;
 
-  // Managers (déplacements, virus, docteurs)
   private final PopulationManager populationManager;
-  private final VirusManager virusManager;
+  private final InfectionManager infectionManager;
   private final DoctorManager doctorManager;
 
-  public VirusBoard(int cols, int rows) {
+  public VirusBoard(
+    int cols,
+    int rows,
+    PopulationManager populationManager,
+    InfectionManager infectionManager,
+    DoctorManager doctorManager
+  ) {
     this.rows = rows;
     this.cols = cols;
 
-    grid = new VirusElement[rows][cols];
-    infectionDuration = new int[rows][cols];
-    deadDuration = new int[rows][cols];
+    this.populationManager = populationManager;
+    this.infectionManager = infectionManager;
+    this.doctorManager = doctorManager;
 
-    populationManager = new PopulationManager(this);
-    virusManager = new VirusManager(this);
-    doctorManager = new DoctorManager(this);
+    this.grid = new VirusElement[rows][cols];
+    this.infectionDuration = new int[rows][cols];
+    this.deadDuration = new int[rows][cols];
+
+    // bind board to all managers
+    populationManager.bindBoard(this);
+    infectionManager.bindBoard(this);
+    doctorManager.bindBoard(this);
 
     reset();
   }
@@ -60,12 +74,10 @@ public class VirusBoard implements Board<VirusElement> {
   public List<Position> updateToNextGeneration() {
     step++;
 
-    // Un tour = mouvement + propagation + docteurs
     populationManager.update();
-    virusManager.update();
+    infectionManager.update();
     doctorManager.update();
 
-    // Pas besoin de renvoyer les cases modifiées
     return List.of();
   }
 
@@ -73,20 +85,16 @@ public class VirusBoard implements Board<VirusElement> {
   public void reset() {
     step = 0;
 
-    // Remplir la grille : 70% PERSON, 30% EMPTY
     for (int r = 0; r < rows; r++) {
       for (int c = 0; c < cols; c++) {
-
         grid[r][c] = (Math.random() < 0.7)
                      ? VirusElement.PERSON
                      : VirusElement.EMPTY;
-
         infectionDuration[r][c] = 0;
         deadDuration[r][c] = 0;
       }
     }
 
-    // 3 infectés à des positions aléatoires
     for (int i = 0; i < 3; i++) {
       int r = (int) (Math.random() * rows);
       int c = (int) (Math.random() * cols);
@@ -96,13 +104,11 @@ public class VirusBoard implements Board<VirusElement> {
     }
   }
 
-    @Override
+  @Override
   public int stepNumber() {
     return step;
   }
 
-
-  // Accès aux durées d’infection / mort (utilisé par les managers)
   public int getInfectionDuration(int r, int c) {
     return infectionDuration[r][c];
   }
@@ -119,28 +125,20 @@ public class VirusBoard implements Board<VirusElement> {
     deadDuration[r][c] = val;
   }
 
-  // Snapshot pour la grille (état complet + docteurs visibles)
   public VirusElement[][] getSnapshot() {
     VirusElement[][] snap = new VirusElement[rows][cols];
 
-    // Copier l’état du plateau
     for (int r = 0; r < rows; r++)
       for (int c = 0; c < cols; c++)
         snap[r][c] = grid[r][c];
 
-    // Ajouter les docteurs (ils apparaissent en bleu)
     for (Doctor d : doctorManager.getDoctors()) {
       Position p = d.getPosition();
-      if (inBounds(p.row(), p.column())) {
+      if (p.row() >= 0 && p.row() < rows && p.column() >= 0 && p.column() < cols) {
         snap[p.row()][p.column()] = VirusElement.DOCTOR;
       }
     }
 
     return snap;
-  }
-
-  // Utilitaire : vérifie les limites de la grille
-  private boolean inBounds(int r, int c) {
-    return r >= 0 && r < rows && c >= 0 && c < cols;
   }
 }

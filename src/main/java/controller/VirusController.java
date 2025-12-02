@@ -9,6 +9,12 @@ import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 import model.virus.VirusBoard;
 import model.virus.VirusElement;
+
+import model.virus.population.*;
+import model.virus.infection.*;
+import model.virus.doctor.*;
+
+import util.Position;
 import view.VirusGrid;
 
 public class VirusController {
@@ -44,17 +50,79 @@ public class VirusController {
 
   @FXML
   public void initialize() {
-    board = new VirusBoard(20, 20);
 
-    //grid
+    // ------------------------------------------------------------
+    // 1) Create STRATEGIES + RULES
+    // ------------------------------------------------------------
+
+    // Population strategies
+    PopulationMovementStrategy movement = new RandomMovementStrategy();
+    CollisionStrategy collision = new PopulationCollisionStrategy();
+
+    // Infection rules
+    InfectionSpreadRule spread = new InfectionSpread(0.30);
+    InfectionProgressionRule progression = new InfectionProgression(7);
+    DeadCleanupRule cleanup = new DeadCleanup();
+
+    // Doctor rules & strategies
+    MovementStrategy doctorMove = new StepStrategy();
+    TargetingStrategy doctorTarget = new NearestInfected();
+
+    DoctorInfectionRule doctorInfection = new SurroundInfection(2);
+    DoctorHealingRule doctorHealing = new Healing();
+    DoctorRespawnRule doctorRespawn = new Respawn(2, 2);
+
+    // ------------------------------------------------------------
+    // 2) Create MANAGERS (WITHOUT BOARD)
+    // ------------------------------------------------------------
+
+    PopulationManager populationManager = new PopulationManager(movement, collision);
+    InfectionManager infectionManager = new InfectionManager(spread, progression, cleanup);
+    DoctorManager doctorManager = new DoctorManager(
+      doctorMove,
+      doctorTarget,
+      doctorInfection,
+      doctorHealing,
+      doctorRespawn
+    );
+
+    // ------------------------------------------------------------
+    // 3) Create BOARD and inject managers
+    // ------------------------------------------------------------
+
+    board = new VirusBoard(
+      20,
+      20,
+      populationManager,
+      infectionManager,
+      doctorManager
+    );
+
+    // The board constructor automatically calls:
+    // populationManager.bindBoard(this)
+    // infectionManager.bindBoard(this)
+    // doctorManager.bindBoard(this)
+
+    // ------------------------------------------------------------
+    // 4) Grid visual setup
+    // ------------------------------------------------------------
+
     grid = new VirusGrid();
     grid.setDimensions(board.columnCount(), board.rowCount(), 30, 30);
     rootPane.getChildren().add(grid);
 
-    // initial state
     redraw();
+
+    // ------------------------------------------------------------
+    // 5) Timeline setup
+    // ------------------------------------------------------------
+
     timeline = new Timeline(new KeyFrame(Duration.millis(300), e -> nextStep()));
     timeline.setCycleCount(Timeline.INDEFINITE);
+
+    // ------------------------------------------------------------
+    // 6) Button actions
+    // ------------------------------------------------------------
 
     playBtn.setOnAction(e -> play());
     pauseBtn.setOnAction(e -> pause());
@@ -71,22 +139,20 @@ public class VirusController {
   }
 
   private void play() { timeline.play(); }
+
   private void pause() { timeline.pause(); }
 
-  // One step
   private void nextStep() {
     board.updateToNextGeneration();
     redraw();
   }
 
-  // Reset
   private void reset() {
     timeline.pause();
     board.reset();
     redraw();
   }
 
-  // Refresh
   private void redraw() {
     VirusElement[][] snapshot = board.getSnapshot();
     grid.repaint(snapshot);
