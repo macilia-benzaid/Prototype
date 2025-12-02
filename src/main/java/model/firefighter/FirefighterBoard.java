@@ -1,11 +1,9 @@
-package model;
+package model.firefighter;
 
 import util.Position;
 import util.TargetStrategy;
-import view.ViewElement;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class FirefighterBoard implements Board<List<ModelElement>> {
 

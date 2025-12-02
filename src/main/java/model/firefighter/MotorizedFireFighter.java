@@ -1,4 +1,4 @@
-package model;
+package model.firefighter;
 
 import util.Position;
 import util.TargetStrategy;

@@ -1,4 +1,4 @@
-package model;
+package model.firefighter;
 
 public enum ModelElement {
   FIREFIGHTER,

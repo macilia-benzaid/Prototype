@@ -1,7 +1,7 @@
 package model.virus;
 
 import util.Position;
-import model.Board;
+import model.firefighter.Board;
 
 import java.util.List;
 

@@ -1,5 +1,8 @@
 package model;
 
+import model.firefighter.Board;
+import model.firefighter.FirefighterBoard;
+import model.firefighter.ModelElement;
 import org.junit.jupiter.api.Test;
 import util.Position;
 

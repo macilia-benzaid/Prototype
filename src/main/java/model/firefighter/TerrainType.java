@@ -1,4 +1,4 @@
-package model;
+package model.firefighter;
 
 /**
  * Types de terrain pour la grille du simulateur.
