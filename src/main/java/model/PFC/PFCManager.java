@@ -19,6 +19,7 @@ public class PFCManager {
     public List<Position> update(int step, Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions) {
         // maintenant on fais la mise a jour de tous les rock, paper, scissors dans la grid
         List<Position> modified = new ArrayList<>();
+
         for(PFCActor actor : actors) {
             modified.addAll(actor.update(rockPositions, paperPositions, scissorsPositions, neighbors, step));
         }

@@ -22,34 +22,40 @@ public class Scissors implements PFCActor {
     }
 
     @Override
-    public List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step) {
+    public List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions,
+                                 Map<Position, List<Position>> neighbors, int step) {
         List<Position> modified = new ArrayList<>();
         List<Position> adjacent = neighbors.getOrDefault(position, Collections.emptyList());
 
-        // Élimination des scissors sur la case actuelle
-        if(paperPositions.remove(position))
-            modified.add(position);
+        if(!scissorsPositions.contains(position)) return modified;
 
-        // et on élimine les scissors dans les voisins
+        // élimination des papers autour
+        Set<Position> toRemove = new HashSet<>();
+        if(paperPositions.contains(position)) toRemove.add(position);
         for(Position pos : adjacent) {
-            if(paperPositions.remove(pos))
-                modified.add(pos);
+            if(paperPositions.contains(pos)) toRemove.add(pos);
         }
 
+        paperPositions.removeAll(toRemove);
+        modified.addAll(toRemove);
+
+        // déplacement aléatoire
         if(!adjacent.isEmpty()) {
-            Position newPos = adjacent.get(new Random().nextInt(adjacent.size()));
+            Position newPos;
+            do {
+                newPos = adjacent.get(new Random().nextInt(adjacent.size()));
+            } while(newPos.equals(position) || scissorsPositions.contains(newPos));
+
             if(!newPos.equals(position)) {
                 modified.add(position);
                 modified.add(newPos);
-
-                // si la nouvelle position nest differente de la pos
-                // on les ajoutent les deux pour les redissiner
                 scissorsPositions.remove(position);
                 scissorsPositions.add(newPos);
-
                 position = newPos;
             }
         }
+
         return modified;
     }
+
 }

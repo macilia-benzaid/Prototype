@@ -22,35 +22,41 @@ public class Rock implements PFCActor {
     }
 
     @Override
-    public List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step) {
+    public List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions,
+                                 Map<Position, List<Position>> neighbors, int step) {
         List<Position> modified = new ArrayList<>();
         List<Position> adjacent = neighbors.getOrDefault(position, Collections.emptyList());
 
-        // Élimination des scissors sur la case actuelle
-        if(scissorsPositions.remove(position))
-            modified.add(position);
+        if(!rockPositions.contains(position)) return modified;
 
-        // et on élimine les scissors dans les voisins
+        Set<Position> toRemove = new HashSet<>();
+        // élimination des scissors autour
+        if(scissorsPositions.contains(position)) toRemove.add(position);
         for(Position pos : adjacent) {
-            if(scissorsPositions.remove(pos))
-                modified.add(pos);
+            if(scissorsPositions.contains(pos)) toRemove.add(pos);
         }
 
+        modified.addAll(toRemove);
+        scissorsPositions.removeAll(toRemove);
+
+        // déplacement aléatoire
         if(!adjacent.isEmpty()) {
-            Position newPos = adjacent.get(new Random().nextInt(adjacent.size()));
+            Position newPos;
+            do {
+                newPos = adjacent.get(new Random().nextInt(adjacent.size()));
+            } while(newPos.equals(position) || rockPositions.contains(newPos));
+
             if(!newPos.equals(position)) {
                 modified.add(position);
                 modified.add(newPos);
-
-                // si la nouvelle position nest differente de la pos
-                // on les ajoutent les deux pour les redissiner
                 rockPositions.remove(position);
                 rockPositions.add(newPos);
-
                 position = newPos;
             }
         }
+
         return modified;
     }
+
 }
 

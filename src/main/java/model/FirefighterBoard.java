@@ -139,6 +139,9 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
       for(FireFighter ff : firefighters)
           ff.setTerrainManager(terrainManager);
 
+      for(MotorizedFireFighter ffM : motorizedFirefighters)
+          ffM.setTerrainManager(terrainManager);
+
     simulationEngine = new SimulationEngine(
       fireManager,
       firefighterManager,

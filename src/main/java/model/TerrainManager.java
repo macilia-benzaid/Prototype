@@ -10,7 +10,7 @@ public class TerrainManager {
   private final Position[][] positions;
   private final Map<Position, TerrainType> terrainMap = new HashMap<>();
   // je vais controller le nombre de montagnes, rocailles et routes
-  int mountainCount = 2;
+  int mountainCount = 20;
   int roadCount = 2;
   int rockCount = 2;
 

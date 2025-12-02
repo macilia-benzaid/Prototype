@@ -29,6 +29,9 @@ public class FireFighterManager implements ManagerFF {
 
     public void setTerrainManager(TerrainManager terrainManager) {
         this.terrainManager = terrainManager;
+        for (FireFighter ff : firefighters) {
+            ff.setTerrainManager(terrainManager);
+        }
     }
     
 }

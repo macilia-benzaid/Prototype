@@ -35,39 +35,67 @@ Chaque tour de simulation met à jour la propagation du feu, déplacement des po
 **_Structure du projet :_**  (a modifier)  
 .
 ```
-├.
-├── app
-│   ├── SimulatorApplication.java
-│   └── SimulatorMain.java
-├── controller
-│   ├── Controller.java
-│   └── PersistentToggleGroup.java
-├── model
-│   ├── Actor.java
-│   ├── Board.java
-│   ├── Cloud.java
-│   ├── ElementFactory.java
-│   ├── FirefighterBoard.java
-│   ├── FireFighter.java
-│   ├── FireFighterManager.java
-│   ├── Fire.java
-│   ├── FireManager.java
-│   ├── ManagerFF.java
-│   ├── Manager.java
-│   ├── ModelElement.java
-│   ├── MotorizedFireFighter.java
-│   ├── SimulationEngine.java
-│   ├── TerrainManager.java
-│   └── TerrainType.java
-├── module-info.java
-├── util
-│   ├── Position.class
-│   ├── Position.java
-│   └── TargetStrategy.java
-└── view
-    ├── FirefighterGrid.java
-    ├── Grid.java
-    └── ViewElement.java
+├── java
+│   ├── app
+│   │   ├── SimulatorApplication.java
+│   │   └── SimulatorMain.java
+│   ├── controller
+│   │   ├── Controller.java
+│   │   ├── MenuController.java
+│   │   ├── PersistentToggleGroup.java
+│   │   ├── PFCController.java
+│   │   └── VirusController.java
+│   ├── model
+│   │   ├── Actor.java
+│   │   ├── Board.java
+│   │   ├── Cloud.java
+│   │   ├── ElementFactory.java
+│   │   ├── FirefighterBoard.java
+│   │   ├── FireFighter.java
+│   │   ├── FireFighterManager.java
+│   │   ├── Fire.java
+│   │   ├── FireManager.java
+│   │   ├── ManagerFF.java
+│   │   ├── Manager.java
+│   │   ├── ModelElement.java
+│   │   ├── MotorizedFireFighter.java
+│   │   ├── PFC
+│   │   │   ├── Paper.java
+│   │   │   ├── PFCActor.java
+│   │   │   ├── PFCBoard.java
+│   │   │   ├── PFCElement.java
+│   │   │   ├── PFCManager.java
+│   │   │   ├── Rock.java
+│   │   │   └── Scissors.java
+│   │   ├── SimulationEngine.java
+│   │   ├── TerrainManager.java
+│   │   ├── TerrainType.java
+│   │   └── virus
+│   │       ├── Doctor.java
+│   │       ├── DoctorManager.java
+│   │       ├── PopulationManager.java
+│   │       ├── VirusBoard.java
+│   │       ├── VirusElement.java
+│   │       ├── Virus.java
+│   │       └── VirusManager.java
+│   ├── module-info.java
+│   ├── util
+│   │   ├── Position.class
+│   │   ├── Position.java
+│   │   └── TargetStrategy.java
+│   └── view
+│       ├── FirefighterGrid.java
+│       ├── Grid.java
+│       ├── PFCGrid.java
+│       ├── ViewElement.java
+│       └── VirusGrid.java
+└── resources
+    └── view
+        ├── DarkTheme.css
+        ├── menu.fxml
+        ├── pfc_view.fxml
+        ├── view.fxml
+        └── virus_view.fxml
 ```
 
 **_UML du projet :_** (a faire)  
