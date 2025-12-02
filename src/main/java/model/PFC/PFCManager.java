@@ -2,10 +2,7 @@ package model.PFC;
 
 import util.Position;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class PFCManager {
     private final List<PFCActor> actors;
@@ -26,4 +23,3 @@ public class PFCManager {
         return modified;
     }
 }
-

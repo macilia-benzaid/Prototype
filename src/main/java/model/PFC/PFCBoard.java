@@ -85,12 +85,12 @@ public class PFCBoard {
         return p;
     }
 
-   // update
+    // update
     public List<Position> updateToNextGeneration(int step) {
         return manager.update(step, rockPositions, paperPositions, scissorsPositions);
     }
 
-   // Un getter
+    // Un getter
     public PFCElement getElementAt(Position p) {
         if (rockPositions.contains(p)) return PFCElement.ROCK;
         if (paperPositions.contains(p)) return PFCElement.PAPER;
@@ -101,4 +101,19 @@ public class PFCBoard {
     public int rowCount() { return rows; }
 
     public int columnCount() { return cols; }
+
+    public PFCElement checkWinner() {
+        boolean hasRock = !rockPositions.isEmpty();
+        boolean hasPaper = !paperPositions.isEmpty();
+        boolean hasScissors = !scissorsPositions.isEmpty();
+
+        // S’il ne reste qu’un seul type
+        if(hasRock && !hasPaper && !hasScissors) return PFCElement.ROCK;
+        if(!hasRock && hasPaper && !hasScissors) return PFCElement.PAPER;
+        if(!hasRock && !hasPaper && hasScissors) return PFCElement.SCISSORS;
+
+        // Si le plateau est vide ou plusieurs types encore présents, pas de gagnant
+        return PFCElement.EMPTY;
+    }
+
 }

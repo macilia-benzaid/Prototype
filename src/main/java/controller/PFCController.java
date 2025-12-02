@@ -80,6 +80,22 @@ public class PFCController {
 
     private void nextStep() {
         board.updateToNextGeneration(0);
+
+        PFCElement winner = board.checkWinner();
+        if (winner != PFCElement.EMPTY) {
+            System.out.println("Gagnant : " + winner);
+
+            // un popup sur l'ecrant
+            javafx.scene.control.Alert alert =
+                    new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setHeaderText(null);
+            alert.setContentText("Le gagnant est : " + winner);
+            alert.show();
+
+            timeline.pause();
+            return;
+        }
+
         redraw();
     }
 
