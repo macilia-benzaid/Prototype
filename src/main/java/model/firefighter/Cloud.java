@@ -3,6 +3,10 @@ package model.firefighter;
 import util.Position;
 import java.util.*;
 
+/**
+ * Un nuage se déplace aléatoirement et peut éteindre
+ * les feux sur sa position et autour de lui.
+ */
 public class Cloud implements Actor {
 
   private Position position;
@@ -20,6 +24,13 @@ public class Cloud implements Actor {
     return position;
   }
 
+  /**
+   * Le nuage :
+   * 1. se déplace aléatoirement
+   * 2. met à jour son ancienne et nouvelle position
+   * 3. éteint le feu sur sa case
+   * 4. éteint les feux adjacents (optionnel)
+   */
   @Override
   public List<Position> update(Set<Position> firePositions,
     Map<Position, List<Position>> neighbors,
@@ -40,7 +51,7 @@ public class Cloud implements Actor {
       modified.add(oldPos);
       modified.add(position);
     } else {
-      modified.add(position); // si pas de mouvement, une seule maj
+      modified.add(position);
     }
 
     // --- Extinction du feu sur la position du nuage ---

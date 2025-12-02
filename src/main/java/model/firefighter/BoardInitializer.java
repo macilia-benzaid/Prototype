@@ -1,10 +1,19 @@
 package model.firefighter;
 
 import util.Position;
+import util.TargetStrategy;
 
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Initialise tous les éléments de la simulation :
+ * - feux
+ * - pompiers
+ * - motorisés
+ * - nuages
+ *
+ */
 public class BoardInitializer {
 
   private final Random random = new Random();
@@ -13,6 +22,11 @@ public class BoardInitializer {
     return new Position(random.nextInt(rows), random.nextInt(cols));
   }
 
+  /**
+   * Initialise tous les acteurs sur le plateau :
+   * - efface les anciennes listes
+   * - crée les nouveaux éléments
+   */
   public void initEntities(FirefighterBoard board,
     ElementFactory factory,
     int fireCount,

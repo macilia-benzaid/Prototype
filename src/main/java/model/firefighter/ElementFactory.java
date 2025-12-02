@@ -3,6 +3,13 @@ package model.firefighter;
 import util.Position;
 import util.TargetStrategy;
 
+/**
+ * Fabrique d’éléments :
+ * - feu
+ * - pompier
+ * - pompier motorisé
+ * - nuage
+ */
 public class ElementFactory {
 
   private final TargetStrategy targetStrategy;
@@ -39,7 +46,6 @@ public class ElementFactory {
 
   /** Crée un nuage */
   public Cloud createCloud(Position pos) {
-    Cloud c = new Cloud(pos);
-    return c;
+    return new Cloud(pos);
   }
 }

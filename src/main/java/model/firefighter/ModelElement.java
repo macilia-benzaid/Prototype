@@ -1,37 +1,33 @@
 package model.firefighter;
-
 import util.Position;
-
 public enum ModelElement {
 
   FIRE {
     @Override
-    public void spawn(ElementFactory factory, Position pos, FirefighterBoard board) {
-      board.fires.add(factory.createFire(pos));
+    public Actor create(ElementFactory factory, Position pos) {
+      return factory.createFire(pos);
     }
   },
-
   FIREFIGHTER {
     @Override
-    public void spawn(ElementFactory factory, Position pos, FirefighterBoard board) {
-      board.firefighters.add(factory.createFireFighter(pos));
+    public Actor create(ElementFactory factory, Position pos) {
+      return factory.createFireFighter(pos);
     }
   },
 
   CLOUD {
     @Override
-    public void spawn(ElementFactory factory, Position pos, FirefighterBoard board) {
-      board.clouds.add(factory.createCloud(pos));
+    public Actor create(ElementFactory factory, Position pos) {
+      return factory.createCloud(pos);
     }
   },
 
   MOTORIZEDFIREFIGHTER {
     @Override
-    public void spawn(ElementFactory factory, Position pos, FirefighterBoard board) {
-      board.motorizedFirefighters.add(factory.createMotorizedFireFighter(pos));
+    public Actor create(ElementFactory factory, Position pos) {
+      return factory.createMotorizedFireFighter(pos);
     }
   };
 
-  // --- NEW ABSTRACT METHOD ---
-  public abstract void spawn(ElementFactory factory, Position pos, FirefighterBoard board);
+  public abstract Actor create(ElementFactory factory, Position pos);
 }

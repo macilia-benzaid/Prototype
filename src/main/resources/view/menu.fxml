@@ -8,12 +8,33 @@
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="controller.MenuController"
       alignment="CENTER"
-      spacing="10">
+      spacing="15"
+      styleClass="background"
+      stylesheets="@DarkTheme.css"
+      style="-fx-padding: 30;">
 
-    <Label text="Menu" />
+    <Label text="Simulation Menu"
+           style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
 
-    <Button fx:id="firefighterBtn" text="Firefighter Simulation" />
-    <Button fx:id="virusBtn" text="Virus Simulation" />
-    <Button fx:id="PFCBtn" text="PFC Simulation" />
+    <Button fx:id="firefighterBtn"
+            text="Firefighter Simulation"
+            maxHeight="-Infinity" maxWidth="-Infinity"
+            prefHeight="24.0" prefWidth="250.0"
+            mnemonicParsing="false"
+            styleClass="button"/>
+
+    <Button fx:id="virusBtn"
+            text="Virus Simulation"
+            maxHeight="-Infinity" maxWidth="-Infinity"
+            prefHeight="24.0" prefWidth="250.0"
+            mnemonicParsing="false"
+            styleClass="button"/>
+
+    <Button fx:id="PFCBtn"
+            text="PFC Simulation"
+            maxHeight="-Infinity" maxWidth="-Infinity"
+            prefHeight="24.0" prefWidth="250.0"
+            mnemonicParsing="false"
+            styleClass="button"/>
 
 </VBox>

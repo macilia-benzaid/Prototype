@@ -4,6 +4,12 @@ import util.Position;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Gère l’ensemble des feux :
+ * - propagation
+ * - création des nouveaux feux
+ * - suppression des feux éteints
+ */
 public class FireManager implements Manager {
 
     private List<Fire> fires;
@@ -21,7 +27,7 @@ public class FireManager implements Manager {
         return fires;
     }
 
-    /** Injection propre de la liste des feux (DIP/SRP) */
+    /** Injection propre de la liste des feux */
     public void setFires(List<Fire> fires) {
         this.fires = fires;
         // injection terrain dans chaque feu existant si nécessaire
@@ -32,6 +38,21 @@ public class FireManager implements Manager {
         }
     }
 
+    /** Injection du terrain */
+    public void setTerrainManager(TerrainManager terrainManager) {
+        this.terrainManager = terrainManager;
+        // injection terrain dans tous les feux existants
+        for (Fire f : fires) {
+            f.setTerrainManager(terrainManager);
+        }
+    }
+
+    /**
+     * Met à jour les feux :
+     * - propagation un tour sur deux
+     * - respecte les règles du terrain
+     * - crée les nouveaux feux
+     */
     @Override
     public List<Position> update(int step) {
 
@@ -79,15 +100,10 @@ public class FireManager implements Manager {
         return modified;
     }
 
+    /**
+     * Supprime tous les feux qui ne sont plus présents dans firePositions
+     */
     public void removeExtinguishedFires(Set<Position> firePositions) {
         fires.removeIf(f -> !firePositions.contains(f.getPosition()));
-    }
-
-    public void setTerrainManager(TerrainManager terrainManager) {
-        this.terrainManager = terrainManager;
-        // injection terrain dans tous les feux existants
-        for (Fire f : fires) {
-            f.setTerrainManager(terrainManager);
-        }
     }
 }

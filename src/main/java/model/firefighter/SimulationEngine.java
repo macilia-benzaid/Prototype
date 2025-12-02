@@ -4,6 +4,16 @@ import util.Position;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Orchestration générale de la simulation.
+ *
+ * Rôles :
+ * - mise à jour des pompiers normaux et motorisés
+ * - déplacement des nuages
+ * - suppression des feux éteints
+ * - propagation du feu
+ *
+ */
 public class SimulationEngine {
 
   private final FireManager fireManager;
@@ -36,7 +46,14 @@ public class SimulationEngine {
     this.clouds = clouds;
   }
 
-  /** Exécute un tour complet */
+  /**
+   * Exécute un tour complet :
+   * 1. pompiers normaux
+   * 2. pompiers motorisés
+   * 3. nuages
+   * 4. suppression des feux éteints
+   * 5. propagation du feu
+   */
   public List<Position> updateStep(int step) {
 
     List<Position> modified = new ArrayList<>();
@@ -47,7 +64,7 @@ public class SimulationEngine {
                                              .collect(Collectors.toSet());
 
     // 1. Pompiers normaux
-    modified.addAll(firefighterManager.update(step, firePositions));
+    modified.addAll(firefighterManager.update(step,firePositions));
 
     // 2. Motorisés
     for (MotorizedFireFighter m : motorizedFirefighters)

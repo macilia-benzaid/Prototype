@@ -7,10 +7,6 @@ import java.util.*;
 
 public class FirefighterBoard implements Board<List<ModelElement>> {
 
-  // -----------------------------------------------------
-  // FIELDS — PURE DATA, NO LOGIC
-  // -----------------------------------------------------
-
   private final int columnCount;
   private final int rowCount;
 
@@ -18,7 +14,6 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final int initialFirefighterCount;
   private final int initialMotorizedCount = 2;
   private final int initialCloudCount = 3;
-
   private final int initialMountainCount;
   private final int initialRoadCount;
   private final int initialRockCount;
@@ -31,12 +26,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   protected final List<MotorizedFireFighter> motorizedFirefighters = new ArrayList<>();
   protected final List<Cloud> clouds = new ArrayList<>();
 
-  private final Random random = new Random();
   private int step = 0;
-
-  // -----------------------------------------------------
-  // DEPENDENCIES — CLEAN DIP
-  // -----------------------------------------------------
 
   private final TerrainManager terrainManager;
   private final ElementFactory elementFactory;
@@ -46,11 +36,6 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   private final BoardInitializer initializer;
 
   private final TargetStrategy targetStrategy = new TargetStrategy();
-
-
-  // -----------------------------------------------------
-  // CONSTRUCTOR — PURE WIRING, NO HEAVY LOGIC
-  // -----------------------------------------------------
 
   public FirefighterBoard(int columnCount,
     int rowCount,
@@ -72,15 +57,12 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
 
     this.initializer = initializer;
 
-    // geometry
     positions = new Position[rowCount][columnCount];
     initPositions();
     initNeighbors();
 
-    // terrain
+    // Initialisation des gestionnaires
     terrainManager = new TerrainManager(rowCount, columnCount, positions);
-
-    // factories + managers
     elementFactory = new ElementFactory(targetStrategy, terrainManager);
 
     fireManager = new FireManager(fires, neighbors);
@@ -89,7 +71,7 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     fireManager.setTerrainManager(terrainManager);
     firefighterManager.setTerrainManager(terrainManager);
 
-    // engine
+    // Initialisation du moteur de simulation
     simulationEngine = new SimulationEngine(
       fireManager,
       firefighterManager,
@@ -101,17 +83,15 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     initializeElements();
   }
 
-
-  // -----------------------------------------------------
-  // INITIALIZATION
-  // -----------------------------------------------------
-
+  // INITIALISATION DES POSITIONS
   private void initPositions() {
-    for (int r = 0; r < rowCount; r++)
-      for (int c = 0; c < columnCount; c++)
+    for (int r = 0; r < rowCount; r++) {
+      for (int c = 0; c < columnCount; c++) {
         positions[r][c] = new Position(r, c);
+      }
+    }
   }
-
+  // INITIALISATION DES VOISINS
   private void initNeighbors() {
     for (int r = 0; r < rowCount; r++) {
       for (int c = 0; c < columnCount; c++) {
@@ -130,17 +110,15 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
   }
 
 
-  // -----------------------------------------------------
-  // CREATE ENTITIES — Delegated to initializer
-  // -----------------------------------------------------
-
+  // CRÉATION DES ENTITÉS
   public void initializeElements() {
-
+    // Réinitialisation des listes d'acteurs
     fires.clear();
     firefighters.clear();
     motorizedFirefighters.clear();
     clouds.clear();
 
+    // Initialisation des entités (feu, pompier, etc.)
     initializer.initEntities(
       this,
       elementFactory,
@@ -151,80 +129,60 @@ public class FirefighterBoard implements Board<List<ModelElement>> {
     );
   }
 
-
-  // -----------------------------------------------------
-  // QUERIES
-  // -----------------------------------------------------
-
+  // REQUÊTES DU TABLEAU
   @Override
   public List<ModelElement> getState(Position p) {
-
     List<ModelElement> result = new ArrayList<>();
 
-    for (Fire f : fires)
-      if (f.getPosition().equals(p)) result.add(ModelElement.FIRE);
+    // Ajout des éléments présents à la position spécifiée
+    for (Fire f : fires) if (f.getPosition().equals(p)) result.add(ModelElement.FIRE);
+    for (FireFighter ff : firefighters) if (ff.getPosition().equals(p)) result.add(ModelElement.FIREFIGHTER);
+    for (MotorizedFireFighter mf : motorizedFirefighters) if (mf.getPosition().equals(p)) result.add(ModelElement.MOTORIZEDFIREFIGHTER);
+    for (Cloud c : clouds) if (c.getPosition().equals(p)) result.add(ModelElement.CLOUD);
 
-    for (FireFighter ff : firefighters)
-      if (ff.getPosition().equals(p)) result.add(ModelElement.FIREFIGHTER);
-
-    for (MotorizedFireFighter mf : motorizedFirefighters)
-      if (mf.getPosition().equals(p)) result.add(ModelElement.MOTORIZEDFIREFIGHTER);
-
-    for (Cloud c : clouds)
-      if (c.getPosition().equals(p)) result.add(ModelElement.CLOUD);
-
-    return result;
+    return result; // Retourne les éléments présents à cette position
   }
-
 
   @Override public int rowCount() { return rowCount; }
   @Override public int columnCount() { return columnCount; }
   @Override public int stepNumber() { return step; }
 
-
-  // -----------------------------------------------------
-  // SIMULATION — Delegated to SimulationEngine
-  // -----------------------------------------------------
-
+  // ÉTAPE DE SIMULATION
   @Override
   public List<Position> updateToNextGeneration() {
     step++;
     return simulationEngine.updateStep(step);
   }
-
-
-  // -----------------------------------------------------
-  // RESET
-  // -----------------------------------------------------
-
+  // RÉINITIALISATION
   @Override
   public void reset() {
     step = 0;
     initializeElements();
   }
 
-
-  // -----------------------------------------------------
-  // SET STATE — OCP-compliant, uses polymorphism
-  // -----------------------------------------------------
-
+  // DÉFINITION DE L'ÉTAT D'UNE POSITION
   @Override
   public void setState(List<ModelElement> state, Position pos) {
 
+    // Suppression des éléments existants à la position donnée
     fires.removeIf(f -> f.getPosition().equals(pos));
     firefighters.removeIf(f -> f.getPosition().equals(pos));
     motorizedFirefighters.removeIf(f -> f.getPosition().equals(pos));
     clouds.removeIf(c -> c.getPosition().equals(pos));
 
-    for (ModelElement e : state)
-      e.spawn(elementFactory, pos, this);
+    // Création des nouveaux éléments à la position
+    for (ModelElement element : state) {
+      Actor actor = element.create(elementFactory, pos);
+
+      // Ajout des acteurs créés dans les listes correspondantes
+      if (actor instanceof Fire f) fires.add(f);
+      else if (actor instanceof FireFighter ff) firefighters.add(ff);
+      else if (actor instanceof MotorizedFireFighter mf) motorizedFirefighters.add(mf);
+      else if (actor instanceof Cloud c) clouds.add(c);
+    }
   }
 
-
-  // -----------------------------------------------------
-  // TERRAIN
-  // -----------------------------------------------------
-
+  // GESTION DU TERRAIN
   public TerrainType getTerrain(Position p) {
     return terrainManager.getTerrainAt(p);
   }

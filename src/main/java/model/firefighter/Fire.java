@@ -3,6 +3,10 @@ package model.firefighter;
 import util.Position;
 import java.util.*;
 
+/**
+ * Représente un feu actif sur le plateau.
+ * Le feu peut se propager selon le type de terrain et le numéro du tour.
+ */
 public class Fire implements Actor {
 
     private Position position;
@@ -32,10 +36,18 @@ public class Fire implements Actor {
         return position;
     }
 
+    /**
+     * Met à jour le feu :
+     * - propagation uniquement aux tours pairs
+     * - propagation différente selon le terrain :
+     *   - MOUNTAIN/ROAD → jamais
+     *   - ROCK → propagation lente (1 tour sur 4)
+     */
     @Override
     public List<Position> update(Set<Position> firePositions,
       Map<Position, List<Position>> neighbors,
       int step) {
+
         List<Position> modified = new ArrayList<>();
 
         // Le feu ne se propage que les tours pairs
@@ -67,5 +79,4 @@ public class Fire implements Actor {
 
         return modified;
     }
-
 }

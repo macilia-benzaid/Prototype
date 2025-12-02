@@ -26,7 +26,13 @@
     <Button fx:id="oneStepButton" maxHeight="-Infinity" maxWidth="-Infinity"
             mnemonicParsing="false" onAction="#oneStepButtonAction" prefHeight="24.0" prefWidth="200.0"
             text="One step"/>
-    <Button fx:id="menuButton" text="Menu" onAction="#menuButtonAction" />
+    <Button fx:id="menuButton"
+            maxHeight="-Infinity" maxWidth="-Infinity"
+            mnemonicParsing="false"
+            prefHeight="24.0" prefWidth="200.0"
+            text="Menu"
+            onAction="#menuButtonAction"/>
+
 
     <ToggleButton fx:id="playToggleButton" maxHeight="-Infinity" maxWidth="-Infinity"
                   mnemonicParsing="false" onAction="#playToggleButtonAction" prefHeight="24.0"

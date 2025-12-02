@@ -1,0 +1,171 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #1E88E5
+skinparam ClassBackgroundColor #FAFAFA
+skinparam ClassBorderColor #424242
+skinparam ClassFontSize 12
+
+' =============================
+' ABSTRACTS & INTERFACES
+' =============================
+interface Board<S> {
+  +getState(Position): S
+  +setState(S, Position)
+  +rowCount(): int
+  +columnCount(): int
+  +updateToNextGeneration(): List<Position>
+  +reset()
+  +stepNumber(): int
+}
+
+interface Actor {
+  +getPosition(): Position
+  +getType(): ModelElement
+  +update(Set<Position>, Map<Position,List<Position>>, int): List<Position>
+}
+
+enum ModelElement {
+  FIRE
+  FIREFIGHTER
+  MOTORIZEDFIREFIGHTER
+  CLOUD
+}
+
+enum TerrainType {
+  NORMAL
+  MOUNTAIN
+  ROAD
+  ROCK
+}
+
+class Position {
+  +row: int
+  +column: int
+}
+
+class TargetStrategy {
+  +neighborClosestToFire(Position, Collection<Position>, Map<Position,List<Position>>): Position
+}
+
+' =============================
+' MAIN BOARD
+' =============================
+class FirefighterBoard {
+  -columnCount: int
+  -rowCount: int
+  -step: int
+  -fires: List<Fire>
+  -firefighters: List<FireFighter>
+  -motorizedFirefighters: List<MotorizedFireFighter>
+  -clouds: List<Cloud>
+
+  +getState(Position): List<ModelElement>
+  +setState(List<ModelElement>, Position)
+  +updateToNextGeneration(): List<Position>
+  +reset()
+}
+
+FirefighterBoard ..|> Board
+
+' =============================
+' TERRAIN
+' =============================
+class TerrainManager {
+  -terrainMap: Map<Position, TerrainType>
+  +getTerrainAt(Position): TerrainType
+  +isFireAllowed(Position): boolean
+  +isFirefighterAllowed(Position): boolean
+  +isCloudAllowed(Position): boolean
+}
+
+FirefighterBoard --> TerrainManager
+
+' =============================
+' ENGINE
+' =============================
+class SimulationEngine {
+  +updateStep(int): List<Position>
+}
+
+FirefighterBoard --> SimulationEngine
+
+SimulationEngine --> FireManager
+SimulationEngine --> FireFighterManager
+SimulationEngine --> MotorizedFireFighter : uses *
+SimulationEngine --> Cloud : uses *
+
+' =============================
+' MANAGERS
+' =============================
+class FireManager {
+  +update(int): List<Position>
+  +removeExtinguishedFires(Set<Position>)
+  +setTerrainManager(TerrainManager)
+}
+
+class FireFighterManager {
+  +update(int, Set<Position>): List<Position>
+  +setTerrainManager(TerrainManager)
+}
+
+FireManager --> TerrainManager
+FireManager --> Fire : manages *
+
+FireFighterManager --> FireFighter : manages *
+FireFighterManager --> TerrainManager
+
+' =============================
+' FACTORY + INITIALIZER
+' =============================
+class ElementFactory {
+  +createFire(Position): Fire
+  +createFireFighter(Position): FireFighter
+  +createMotorizedFireFighter(Position): MotorizedFireFighter
+  +createCloud(Position): Cloud
+}
+
+class BoardInitializer {
+  +initEntities(FirefighterBoard, ElementFactory,...)
+}
+
+FirefighterBoard --> ElementFactory
+FirefighterBoard --> BoardInitializer
+
+ElementFactory --> TerrainManager
+ElementFactory --> Fire
+ElementFactory --> FireFighter
+ElementFactory --> MotorizedFireFighter
+ElementFactory --> Cloud
+
+' =============================
+' ACTORS
+' =============================
+class Fire {
+  -position: Position
+  +update(...): List<Position>
+}
+class FireFighter {
+  -position: Position
+  +update(...): List<Position>
+}
+class MotorizedFireFighter {
+  +update(...): List<Position>
+}
+class Cloud {
+  -position: Position
+  +update(...): List<Position>
+}
+
+Fire ..|> Actor
+FireFighter ..|> Actor
+MotorizedFireFighter ..|> Actor
+Cloud ..|> Actor
+
+Fire --> TerrainManager : uses
+FireFighter --> TargetStrategy : uses
+FireFighter --> TerrainManager : uses
+MotorizedFireFighter --> FireFighter
+
+Cloud --> Position
+
+@enduml

@@ -5,17 +5,22 @@ import util.TargetStrategy;
 
 import java.util.*;
 
+/**
+ * Représente un pompier classique.
+ * Son objectif principal est de se déplacer vers le feu et de l'éteindre.
+ */
 public class FireFighter implements Actor {
 
-    private TargetStrategy targetStrategy;
     private Position position;
     private TerrainManager terrainManager;
+    private final TargetStrategy targetStrategy;
 
     public FireFighter(TargetStrategy targetStrategy, Position position) {
         this.targetStrategy = targetStrategy;
         this.position = position;
     }
 
+    /** DI : le plateau ou le manager injecte le terrain */
     public void setTerrainManager(TerrainManager terrainManager) {
         this.terrainManager = terrainManager;
     }
@@ -30,10 +35,14 @@ public class FireFighter implements Actor {
         return ModelElement.FIREFIGHTER;
     }
 
-    public TargetStrategy getTargetStrategy() {
-        return targetStrategy;
-    }
-
+    /**
+     * Étapes du déplacement :
+     * 1. Déterminer la meilleure case voisine vers le feu
+     * 2. Vérifier si le terrain permet le déplacement
+     * 3. Mettre à jour l'ancien et le nouveau positionnement pour la vue
+     * 4. Éteindre le feu sur la case du pompier
+     * 5. Éteindre le feu dans les cases adjacentes
+     */
     @Override
     public List<Position> update(Set<Position> firePositions,
       Map<Position, List<Position>> neighbors,
@@ -50,11 +59,9 @@ public class FireFighter implements Actor {
             return modified;
         }
 
-        // --- 2. Terrain : pas de le firefighter ne peut pas franchissent les montagnes ---
-        if (terrainManager != null) {
-            if ( !terrainManager.isFirefighterAllowed(newPos)) {
-                newPos = position; // on reste en place
-            }
+        // --- 2. Terrain : les pompiers ne franchissent pas les montagnes ---
+        if (terrainManager != null && !terrainManager.isFirefighterAllowed(newPos)) {
+            newPos = position; // on reste en place
         }
 
         // --- 3. Mise à jour du visuel ---
@@ -62,7 +69,7 @@ public class FireFighter implements Actor {
             modified.add(position);   // ancienne case
             modified.add(newPos);     // nouvelle case
         } else {
-            modified.add(position); // pompier immobile
+            modified.add(position);    // pompier immobile
         }
 
         // --- 4. Extinction du feu sur la position du pompier ---
