@@ -26,8 +26,8 @@ public class SimulatorApplication extends javafx.application.Application {
     private static final int BOX_HEIGHT = 50;
 
     public static final int INITIAL_FIRE_COUNT = 4;
-    public static final int INITIAL_FIREFIGHTER_COUNT = 1;
-    public static final int INITIAL_CLOUD_COUNT = 3;
+    public static final int INITIAL_FIREFIGHTER_COUNT = 2;
+    public static final int INITIAL_CLOUD_COUNT = 4;
     public static final int INITIAL_MOTORIZED_FIREFIGHTER_COUNT = 2;
     public static final int INITIAL_MONTAIN_COUNT = 20;
     public static final int INITIAL_ROAD_COUNT = 10;

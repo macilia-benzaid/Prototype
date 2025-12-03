@@ -56,7 +56,7 @@ public class PFCController {
         // Refresh initial
         redraw();
 
-        timeline = new Timeline(new KeyFrame(Duration.millis(300), e -> nextStep()));
+        timeline = new Timeline(new KeyFrame(Duration.millis(50), e -> nextStep()));
         timeline.setCycleCount(Timeline.INDEFINITE);
 
         // Boutons
