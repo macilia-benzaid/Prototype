@@ -1,34 +1,36 @@
 package model.PFC;
 
 import util.Position;
+
 import java.util.*;
 
 public class PFCBoard {
 
     private final int rows;
     private final int cols;
-    private int step;
 
     private final Map<Position, List<Position>> neighbors;
+    private final Map<Position, PFCActor> gridState;
+
     private final List<PFCActor> actors;
+    private final PFCManager actorManager;
 
-    private final Set<Position> rockPositions = new HashSet<>();
-    private final Set<Position> paperPositions = new HashSet<>();
-    private final Set<Position> scissorsPositions = new HashSet<>();
-
-    private final PFCManager manager;
+    private final Random rand = new Random();
 
     public PFCBoard(int rows, int cols, int rockCount, int paperCount, int scissorsCount) {
         this.rows = rows;
         this.cols = cols;
+
         this.neighbors = initNeighbors(rows, cols);
+        this.gridState = new HashMap<>();
         this.actors = new ArrayList<>();
+
         initActors(rockCount, paperCount, scissorsCount);
-        this.manager = new PFCManager(actors, neighbors);
+
+        this.actorManager = new PFCManager(new PFCRule());
     }
 
-
-    // initialisation des voisins
+    // initialiser les voisins
     private Map<Position, List<Position>> initNeighbors(int rows, int cols) {
         Map<Position, List<Position>> map = new HashMap<>();
 
@@ -49,71 +51,87 @@ public class PFCBoard {
         return map;
     }
 
-
-    // initialisiation des acteurs
+    // initialisation des acteurs
     private void initActors(int rocks, int papers, int scissors) {
         Random rand = new Random();
 
-        // donc on ajoute aleatoirement les papers, rocks et scissors
         while (rocks > 0) {
             Position p = randomFreePosition(rand);
-            actors.add(new Rock(p));
-            rockPositions.add(p);
+            addActor(p, PFCElement.ROCK);
             rocks--;
         }
 
         while (papers > 0) {
             Position p = randomFreePosition(rand);
-            actors.add(new Paper(p));
-            paperPositions.add(p);
+            addActor(p, PFCElement.PAPER);
             papers--;
         }
 
         while (scissors > 0) {
             Position p = randomFreePosition(rand);
-            actors.add(new Scissors(p));
-            scissorsPositions.add(p);
+            addActor(p, PFCElement.SCISSORS);
             scissors--;
         }
+    }
+
+    private void addActor(Position p, PFCElement type) {
+        PFCActor actor = new PFCActor(p, type);
+        actors.add(actor);
+        gridState.put(p, actor);
     }
 
     private Position randomFreePosition(Random rand) {
         Position p;
         do {
             p = new Position(rand.nextInt(rows), rand.nextInt(cols));
-        } while (rockPositions.contains(p) || paperPositions.contains(p) || scissorsPositions.contains(p));
+        } while (gridState.containsKey(p));
         return p;
     }
 
-    // update
-    public List<Position> updateToNextGeneration(int step) {
-        return manager.update(step, rockPositions, paperPositions, scissorsPositions);
+
+    public List<Position> updateToNextGeneration() {
+        List<Position> modified = new ArrayList<>();
+        List<PFCActor> acteurs = new ArrayList<>(actors);
+        for (PFCActor actor : acteurs) {
+            // Si l'acteur n'est plus sur la grid, ignorer
+            if (!gridState.containsValue(actor)) continue;
+            // on fais le update de chaque acteur
+            modified.addAll(actorManager.updateActor(actor, neighbors, gridState, rand));
+        }
+
+       // on supprime les acteurs morts
+        actors.removeIf(ac -> !gridState.containsValue(ac));
+
+        return modified;
     }
 
-    // Un getter
+    // getter
     public PFCElement getElementAt(Position p) {
-        if (rockPositions.contains(p)) return PFCElement.ROCK;
-        if (paperPositions.contains(p)) return PFCElement.PAPER;
-        if (scissorsPositions.contains(p)) return PFCElement.SCISSORS;
-        return PFCElement.EMPTY;
+        PFCActor actor = gridState.get(p);
+        // si l'acteur n'est pas neul, l'acteur est soit PAPER, SCISSORS, ROCK
+        // sinon c'est EMPTY
+        return actor != null ? actor.getType() : PFCElement.EMPTY;
     }
 
-    public int rowCount() { return rows; }
+    public int rowCount() {
+        return rows;
+    }
 
-    public int columnCount() { return cols; }
+    public int columnCount() {
+        return cols;
+    }
 
+    // vérification de winner
     public PFCElement checkWinner() {
-        boolean hasRock = !rockPositions.isEmpty();
-        boolean hasPaper = !paperPositions.isEmpty();
-        boolean hasScissors = !scissorsPositions.isEmpty();
+        boolean hasRock = actors.stream().anyMatch(a -> a.getType() == PFCElement.ROCK);
+        boolean hasPaper = actors.stream().anyMatch(a -> a.getType() == PFCElement.PAPER);
+        boolean hasScissors = actors.stream().anyMatch(a -> a.getType() == PFCElement.SCISSORS);
 
-        // S’il ne reste qu’un seul type
-        if(hasRock && !hasPaper && !hasScissors) return PFCElement.ROCK;
-        if(!hasRock && hasPaper && !hasScissors) return PFCElement.PAPER;
-        if(!hasRock && !hasPaper && hasScissors) return PFCElement.SCISSORS;
+        if (hasRock && !hasPaper && !hasScissors) return PFCElement.ROCK;
+        if (!hasRock && hasPaper && !hasScissors) return PFCElement.PAPER;
+        if (!hasRock && !hasPaper && hasScissors) return PFCElement.SCISSORS;
 
-        // Si le plateau est vide ou plusieurs types encore présents, pas de gagnant
+        // pas de gagnant
         return PFCElement.EMPTY;
     }
-
 }

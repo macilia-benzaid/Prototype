@@ -46,7 +46,7 @@ public class PFCController {
     @FXML
     public void initialize() {
         // initialisation
-        board = new PFCBoard(20, 20, 4, 4, 4);
+        board = new PFCBoard(20, 20, 40, 40, 40);
 
         // Grille graphique
         grid = new PFCGrid();
@@ -79,7 +79,7 @@ public class PFCController {
     private void pause() { timeline.pause(); }
 
     private void nextStep() {
-        board.updateToNextGeneration(0);
+        board.updateToNextGeneration();
 
         PFCElement winner = board.checkWinner();
         if (winner != PFCElement.EMPTY) {
