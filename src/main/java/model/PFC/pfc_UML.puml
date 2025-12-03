@@ -1,0 +1,57 @@
+@startuml
+
+package model.PFC {
+    class PFCActor {
+        +Position getPosition()
+        +PFCElement getType()
+        +List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step)
+    }
+
+    class Paper {
+        -Position position
+        +Paper(Position position)
+        +Position getPosition()
+        +PFCElement getType()
+        +List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step)
+    }
+
+    class Scissors {
+        -Position position
+        +Scissors(Position position)
+        +Position getPosition()
+        +PFCElement getType()
+        +List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step)
+    }
+
+    class Rock {
+        -Position position
+        +Rock(Position position)
+        +Position getPosition()
+        +PFCElement getType()
+        +List<Position> update(Set<Position> rockPositions, Set<Position> paperPositions, Set<Position> scissorsPositions, Map<Position, List<Position>> neighbors, int step)
+    }
+
+    enum PFCElement {
+        PAPER
+        ROCK
+        SCISSORS
+    }
+
+    class PFCBoard {
+        +void updateGameState()
+        +void addActor(PFCActor actor)
+    }
+
+    class PFCManager {
+        +void manageGame()
+        +void updateBoardState()
+    }
+
+    Paper --|> PFCActor
+    Scissors --|> PFCActor
+    Rock --|> PFCActor
+    PFCBoard o-- "1..*" PFCActor
+    PFCManager o-- PFCBoard
+}
+
+@enduml
