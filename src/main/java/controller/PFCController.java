@@ -101,7 +101,7 @@ public class PFCController {
 
     private void reset() {
         timeline.pause();
-        board = new PFCBoard(20, 20, 4, 4, 4);
+        board = new PFCBoard(20, 20, 40, 40, 40);
         redraw();
     }
 
