@@ -6,9 +6,9 @@ Le simulateur fonctionne sur une grille où les éléments sont : Les feux, les 
 pompiers motorisés, les nuages, les montagnes, les rocailles et notamment les routes.  
 
 Chaque tour de simulation met à jour la propagation du feu, déplacement des pompiers et
-les autres élements qui sont ajoutés dans la deuxieme tâche.
+les autres élements qui sont ajoutés dans la deuxième tâche.
 
-_**L'objectif du ce projet :**_
+_**L'objectif de ce projet :**_
 
 * Utilisation des patrons de conception.
 * Éviter la violation des principes solides.
@@ -16,24 +16,24 @@ _**L'objectif du ce projet :**_
 * Séparer proprement les responsabilités.
 * Les principes des feux, pompiers et autres sont respectés.
 
-**_Fonctionanalités :_**  
+**_Fonctionnalités :_**  
 **_Délégation des responsabilités (Tâche 1) :_**  
 * Les fonctionnalités liées aux pompiers et aux feux ont été déléguées à leurs propres classes (`FireFighter`, `Fire`).
-* `FireFighterBoard` ne gère plus directement la logique des acteurs mais utilise des Managers (`FireManager`, `FireFighterManager`).
+* `FireFighterBoard` ne gère plus directement la logique des acteurs, mais utilise des Managers (`FireManager`, `FireFighterManager`).
 * Le code est restructuré pour respecter les principes SOLID.
 
 **_Extension du modèle (Tâche 2) :_**  
 
 * **Nuages :** se déplacent aléatoirement et éteignent les feux sur leur passage.  
-* **Pompiers motorisés :** puvent se déplacer de deux cases par tour.  
+* **Pompiers motorisés :** peuvent se déplacer de deux cases par tour.  
 * **Montagne :** infranchissables par les feux et les pompiers.  
 * **Routes :** franchissable uniquement par les pompiers.  
 * **Rocailles :** le feu met quatre tours à se propager sur ces cases.
 * Possibilité d'utiliser un terrain différent d'une grille (Non faite).
 
-**_Implémentation d'uatre modeles (Tâche 3) :_**  
+**_Implémentation d'autre modeles (Tâche 3) :_**  
 **_Virus-population-médecin :_**  
-**_Dynamique de la simulation :_**   
+**_Dynamique de la simulation :_**
 Propagation du virus :  
 Les individus infectés essaient de transmettre le virus aux personnes voisines avec une probabilité
 de 30 %. Le virus continue de se propager tant qu’il reste des personnes non infectées autour des
@@ -45,15 +45,15 @@ médecin se retrouve entouré d’individus infectés (2), il sera infecté et r
 l’infection. S’il survit et soigne les autres, il contribue à contrôler la propagation du virus.  
 
 Durée de l’infection :  
-Si une personne n’est pas soignée par un médecin, elle meurt après 7 tours d’infection. (elle rest
-immobile pour 2 tours aprés elle est supprimer sur la grid).  
+Si une personne n’est pas soignée par un médecin, elle meurt après 7 tours d’infection. (elle reste
+immobile pour 2 tours aprés, elle est supprimée sur la grid).  
 
 Réapparition des médecins :  
 Les médecins réapparaissent tous les 2 tours, tant que le nombre de médecins reste inférieur au
 maximum spécifié.  
 
 **_Pierre-feuille-ciseau :_**  
-**_Les régles :_**  
+**_Les règles :_**  
 1/ Feuille élimine pierre  
 2/ Pierre élimine ciseau.  
 3/ Ciseau élimine feuille.  
@@ -156,15 +156,15 @@ maximum spécifié.
 
 **_Principes SOLID appliqués :_**  
 **_SRP – Single Responsibility Principle :_** Chaque classe a une seule responsabilité par
-exemple: FireManager gére uniquement la propagation de feu.  
-**_OCP – Open/Closed Principle :_** Les classes sont ouvertes à l’extension mais fermées à la
+exemple : FireManager gére uniquement la propagation de feu.  
+**_OCP – Open/Closed Principle :_** Les classes sont ouvertes à l’extension, mais fermées à la
 modification.  
-**_LSP – Liskov Substituion Principle :_** Les sous-classes peuvent remplacer leurs
+**_LSP – Liskov Substitution Principle :_** Les sous-classes peuvent remplacer leurs
 superclasses sans modifier le comportement attendu. Par exemple, la classe
 MotorizedFireFighter peut remplacer FireFighter.  
 **_ISP – Interface Segregation Principle :_** Les interfaces sont spécifiques à un usage
-particulier. Par exemple DoctorHealingRule juste pour les responsabilités de guérision.  
-**_DIP – Dependecy Inversion Principle :_** Les classes dépendent d’abstractions (interfaces
+particulier. Par exemple DoctorHealingRule juste pour les responsabilités de guérison.  
+**_DIP – Dependency Inversion Principle :_** Les classes dépendent d’abstractions (interfaces
 ou classes abstraites) plutôt que de classes concrètes.
 
 **_Les membres du groupe :_**  
