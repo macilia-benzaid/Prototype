@@ -6,38 +6,60 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Rectangle?>
 
 <HBox styleClass="background" stylesheets="@DarkTheme.css"
       xmlns="http://javafx.com/javafx"
-      xmlns:fx="httpfx.com/fxml"
+      xmlns:fx="http://javafx.com/fxml"
       fx:controller="controller.PFCController">
 
+    <!-- Left side with buttons and legend -->
     <VBox spacing="10" alignment="TOP_CENTER" style="-fx-padding: 10;"
           prefWidth="220" minWidth="220" maxWidth="220">
 
+        <!-- Title and Separator -->
         <Separator prefWidth="200"/>
         <Label text="PFC Simulation" prefWidth="200"/>
         <Separator prefWidth="200"/>
 
-        <Button fx:id="menuBtn" text="Menu"
-                prefWidth="200" prefHeight="24"/>
+        <!-- Control Buttons -->
+        <Button fx:id="menuBtn" text="Menu" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="playBtn" text="Play" styleClass="button" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="pauseBtn" text="Pause" styleClass="button" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="nextBtn" text="Next Step" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="resetBtn" text="Reset" prefWidth="200" prefHeight="24"/>
 
-        <Button fx:id="playBtn" text="Play"
-                styleClass="button"
-                prefWidth="200" prefHeight="24"/>
+        <!-- Legend Section -->
+        <Separator prefWidth="200"/>
+        <Label text="Legend" prefWidth="200"/>
 
-        <Button fx:id="pauseBtn" text="Pause"
-                styleClass="button"
-                prefWidth="200" prefHeight="24"/>
+        <VBox spacing="5" alignment="TOP_LEFT">
 
-        <Button fx:id="nextBtn" text="Next Step"
-                prefWidth="200" prefHeight="24"/>
+            <HBox spacing="8">
+                <Rectangle width="20" height="20" fill="gray"/>
+                <Label text="Empty"/>
+            </HBox>
 
-        <Button fx:id="resetBtn" text="Reset"
-                prefWidth="200" prefHeight="24"/>
+            <HBox spacing="8">
+                <Rectangle width="20" height="20" fill="brown"/>
+                <Label text="Rock"/>
+            </HBox>
+
+            <HBox spacing="8">
+                <Rectangle width="20" height="20" fill="blue"/>
+                <Label text="Paper"/>
+            </HBox>
+
+            <HBox spacing="8">
+                <Rectangle width="20" height="20" fill="green"/>
+                <Label text="Scissors"/>
+            </HBox>
+
+        </VBox>
 
     </VBox>
 
+    <!-- Right side: Grid (gameboard) -->
     <StackPane fx:id="rootPane"
                HBox.hgrow="ALWAYS"
                VBox.vgrow="ALWAYS"/>

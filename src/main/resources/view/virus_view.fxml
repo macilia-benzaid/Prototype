@@ -6,6 +6,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.paint.Color?>
 
 <HBox styleClass="background" stylesheets="@DarkTheme.css"
       xmlns="http://javafx.com/javafx"
@@ -16,28 +18,44 @@
           prefWidth="220" minWidth="220" maxWidth="220">
 
         <Separator prefWidth="200"/>
-
         <Label text="Generation number" prefWidth="200"/>
         <Label fx:id="generationLabel" prefWidth="200"/>
-
         <Separator prefWidth="200"/>
 
-        <Button fx:id="menuBtn" text="Menu"
-                prefWidth="200" prefHeight="24"/>
+        <!-- Buttons Section -->
+        <Button fx:id="menuBtn" text="Menu" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="playBtn" text="Play" styleClass="button" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="pauseBtn" text="Pause" styleClass="button" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="nextBtn" text="Next Step" prefWidth="200" prefHeight="24"/>
+        <Button fx:id="resetBtn" text="Reset" prefWidth="200" prefHeight="24"/>
 
-        <Button fx:id="playBtn" text="Play"
-                styleClass="button"
-                prefWidth="200" prefHeight="24"/>
+        <!-- Legend Section -->
+        <Separator prefWidth="200"/>
+        <Label text="Legend" prefWidth="200"/>
 
-        <Button fx:id="pauseBtn" text="Pause"
-                styleClass="button"
-                prefWidth="200" prefHeight="24"/>
-
-        <Button fx:id="nextBtn" text="Next Step"
-                prefWidth="200" prefHeight="24"/>
-
-        <Button fx:id="resetBtn" text="Reset"
-                prefWidth="200" prefHeight="24"/>
+        <VBox fx:id="legendVBox" spacing="5" alignment="TOP_LEFT">
+            <!-- Color legend items -->
+            <HBox>
+                <Rectangle width="20" height="20" fill="purple"/>
+                <Label text="Infected"/>
+            </HBox>
+            <HBox>
+                <Rectangle width="20" height="20" fill="lightgreen"/>
+                <Label text="Healthy"/>
+            </HBox>
+            <HBox>
+                <Rectangle width="20" height="20" fill="blue"/>
+                <Label text="Doctor"/>
+            </HBox>
+            <HBox>
+                <Rectangle width="20" height="20" fill="gray"/>
+                <Label text="Dead"/>
+            </HBox>
+            <HBox>
+                <Rectangle width="20" height="20" fill="white"/>
+                <Label text="Empty"/>
+            </HBox>
+        </VBox>
 
     </VBox>
 
